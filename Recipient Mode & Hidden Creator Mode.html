@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SAVE FILE 2026 → 2027: Buku Pop-Up Kita</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Draggable.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js" defer></script>
+<style>
+  :root {
+    --desk: #26282B;
+    --ink: #3D2E28;
+    --cream: #FBF3DF;
+    --butter: #F6CE68;
+    --denim: #6B8BA4;
+    --denim-dark: #3C5675;
+    --matcha: #7BA067;
+    --coral: #E85D52;
+    --cinema: #1E2640;
+    --crimson: #B83232;
+    --px: 0px;
+    --py: 0px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100vh;
+    background-color: var(--desk);
+    background-image:
+      radial-gradient(circle at 50% 45%, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0.48) 100%),
+      radial-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+      linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 100% 100%, 28px 28px, 56px 56px, 56px 56px;
+    color: var(--ink);
+    font-family: 'Fredoka', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+  .font-pixel { font-family: 'Silkscreen', monospace; }
+  .font-hand { font-family: 'Caveat', cursive; }
+  .font-ui { font-family: 'Fredoka', system-ui, sans-serif; }
+
+  .paper-grain::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.04; z-index: 2;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .stud-btn {
+    position: relative; border: 2.5px solid var(--ink);
+    box-shadow: 0 4px 0 var(--ink), 0 6px 14px rgba(0,0,0,0.28), inset 0 2px 0 rgba(255,255,255,0.35);
+    transition: transform 0.12s cubic-bezier(.34,1.56,.64,1), box-shadow 0.12s ease;
+    cursor: pointer; user-select: none;
+  }
+  .stud-btn::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0.45;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.24) 2.2px, transparent 2.8px);
+    background-size: 14px 14px; background-position: 3px 3px;
+  }
+  .stud-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink), 0 10px 18px rgba(0,0,0,0.32), inset 0 2px 0 rgba(255,255,255,0.4); }
+  .stud-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink), 0 2px 4px rgba(0,0,0,0.25); }
+
+  .sticker { filter: drop-shadow(0 6px 8px rgba(24,16,12,0.3)); }
+  .drag-item { touch-action: none; user-select: none; cursor: grab; }
+  .drag-item:active { cursor: grabbing; }
+
+  .book-scene { perspective: 1650px; width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 12px; }
+  #book-stage { transform-style: preserve-3d; transform-origin: center center; will-change: transform, filter; }
+  .book-shell {
+    position: relative; background: #8B5E3C; border: 4px solid #4A3121; border-radius: 18px; padding: 12px;
+    box-shadow: 0 26px 50px rgba(0,0,0,0.52), 0 8px 0 #5C3D26, 0 12px 0 #3D2819, inset 0 2px 0 rgba(255,255,255,0.18);
+  }
+  .book-spread {
+    position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 610px;
+    border-radius: 10px; overflow: visible; background: var(--cream);
+    box-shadow: -6px 0 0 -1px #EDE0C0, -10px 0 0 -2px #D9C9A3, 6px 0 0 -1px #EDE0C0, 10px 0 0 -2px #D9C9A3;
+    transform-style: preserve-3d;
+  }
+  .spine-shadow {
+    position: absolute; top: 0; bottom: 0; left: 50%; width: 48px; transform: translateX(-50%);
+    background: linear-gradient(90deg, rgba(61,46,40,0) 0%, rgba(61,46,40,0.18) 46%, rgba(61,46,40,0.34) 50%, rgba(61,46,40,0.16) 54%, rgba(61,46,40,0) 100%);
+    pointer-events: none; z-index: 15;
+  }
+  .page-pane { position: relative; padding: 16px; overflow: hidden; }
+  .page-left { border-radius: 10px 0 0 10px; border-right: 1px solid rgba(61,46,40,0.1); }
+  .page-right { border-radius: 0 10px 10px 0; border-left: 1px solid rgba(61,46,40,0.1); }
+
+  /* 7 Colorful Right Divider Tabs */
+  .side-tabs { position: absolute; right: -68px; top: 18px; display: flex; flex-direction: column; gap: 6px; z-index: 30; }
+  .side-tab {
+    width: 74px; min-height: 44px; padding: 6px 6px 6px 10px;
+    border: 2.5px solid var(--ink); border-left: none; border-radius: 0 12px 12px 0;
+    font-family: 'Silkscreen', monospace; font-size: 8.5px; line-height: 1.15;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.28); cursor: pointer;
+    transition: transform 0.16s cubic-bezier(.34,1.56,.64,1); text-align: left;
+  }
+  .side-tab:hover { transform: translateX(6px); }
+  .side-tab.active { transform: translateX(10px); width: 82px; font-weight: 700; }
+
+  @media (max-width: 860px) {
+    .book-scene { padding: 0 6px; }
+    .book-shell { padding: 8px; border-radius: 14px; }
+    .book-spread { grid-template-columns: 1fr; min-height: auto; box-shadow: none; }
+    .spine-shadow { display: none; }
+    .page-left { border-radius: 10px 10px 0 0; border-right: none; border-bottom: 3px dashed rgba(61,46,40,0.22); }
+    .page-right { border-radius: 0 0 10px 10px; border-left: none; }
+    .side-tabs { position: static; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; padding: 8px 2px 2px; gap: 6px; margin-top: 6px; }
+    .side-tab, .side-tab.active { width: auto; white-space: nowrap; border-left: 2.5px solid var(--ink); border-radius: 10px; transform: none !important; padding: 8px 12px; font-size: 8.5px; }
+  }
+
+  body:not(.lite-motion):not(.popup-open) .px-slow { transform: translate3d(calc(var(--px) * 0.4), calc(var(--py) * 0.4), 0); }
+  body:not(.lite-motion):not(.popup-open) .px-mid  { transform: translate3d(calc(var(--px) * 0.9), calc(var(--py) * 0.8), 0); }
+
+  .flip-wrap { perspective: 900px; cursor: pointer; }
+  .flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(.34,1.28,.64,1); transform-style: preserve-3d; }
+  .flip-wrap.flipped .flip-inner { transform: rotateY(180deg); }
+  .flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .flip-back { transform: rotateY(180deg); }
+
+  @keyframes floatSoft { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  @keyframes breezeSway { 0%,100%{transform:rotate(-2deg)} 50%{transform:rotate(2.2deg)} }
+  @keyframes pulseGlow { 0%,100%{filter:drop-shadow(0 0 0 rgba(246,206,104,0))} 50%{filter:drop-shadow(0 0 12px rgba(246,206,104,0.85))} }
+  @keyframes developChem { 0%{filter:brightness(3.6) contrast(0.25) saturate(0.05) blur(6px); opacity:0.85} 45%{filter:brightness(1.8) contrast(0.7) saturate(0.5) blur(2px); opacity:1} 100%{filter:brightness(1) contrast(1) saturate(1) blur(0); opacity:1} }
+  @keyframes camFlash { 0%{opacity:0.96} 100%{opacity:0} }
+  @keyframes spookyFlicker { 0%,100%{opacity:1} 92%{opacity:1} 93%{opacity:0.55} 95%{opacity:0.95} 97%{opacity:0.42} }
+  @keyframes stripPrint { 0%{transform:translateY(-110%) rotate(var(--rot,0deg)); opacity:0} 15%{opacity:1} 100%{transform:translateY(0) rotate(var(--rot,0deg)); opacity:1} }
+
+  .float-soft { animation: floatSoft 3.2s ease-in-out infinite; }
+  .breeze-sway { animation: breezeSway 4s ease-in-out infinite; transform-origin: 50% 96%; }
+  .pulse-glow { animation: pulseGlow 2.1s ease-in-out infinite; }
+  .develop-chem { animation: developChem 2.2s ease-out forwards; }
+  .spooky-flicker { animation: spookyFlicker 3.6s infinite; }
+  .strip-print-anim { animation: stripPrint 1.45s cubic-bezier(.22,1,.36,1) forwards; }
+  body.lite-motion .float-soft, body.lite-motion .breeze-sway, body.lite-motion .pulse-glow, body.lite-motion .spooky-flicker { animation: none !important; }
+
+  .curtain-panel { transition: transform 0.9s cubic-bezier(.22,1,.36,1); }
+  .curtain-open-l { transform: translateX(-82%) !important; }
+  .curtain-open-r { transform: translateX(82%) !important; }
+  .washi { background: rgba(246, 206, 104, 0.85); box-shadow: 0 2px 4px rgba(0,0,0,0.14); border-left: 2px dashed rgba(255,255,255,0.6); border-right: 2px dashed rgba(255,255,255,0.6); }
+  .tape-peeled { transform: rotate(-42deg) translate(-12px,-16px) !important; opacity: 0.72; }
+
+  /* Photostrip Filters */
+  .ps-filter-original { filter: none; }
+  .ps-filter-warm { filter: sepia(0.28) contrast(1.06) saturate(1.22) brightness(1.04); }
+  .ps-filter-bw { filter: grayscale(1) contrast(1.22) brightness(1.04); }
+  .ps-filter-pastel { filter: brightness(1.12) contrast(0.92) saturate(1.15) hue-rotate(-6deg); }
+
+  /* Focus Pop-Up Modal */
+  #popupBackdrop {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 16px; z-index: 160;
+    background: radial-gradient(circle at 50% 50%, rgba(16,14,12,0.45) 0%, rgba(10,10,12,0.84) 100%);
+    backdrop-filter: blur(3px);
+  }
+  #popupCard { will-change: transform, opacity; }
+  #camFlash { position: fixed; inset: 0; background: #FFFDF7; pointer-events: none; opacity: 0; z-index: 250; }
+  #camFlash.flash { animation: camFlash 0.45s ease-out forwards; }
+  .nice-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+  .nice-scroll::-webkit-scrollbar-thumb { background: rgba(61,46,40,0.28); border-radius: 99px; }
+  .puppet-hand { position: absolute; top: -28px; left: 50%; transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity 0.15s ease; z-index: 50; }
+  .is-dragging .puppet-hand { opacity: 1; }
+</style>
+</head>
+<body class="pb-16">
+
+<!-- ==================== GLOBAL TOP HUD ==================== -->
+<header class="sticky top-0 z-50 px-2 sm:px-4 pt-2 pb-1.5">
+  <div class="max-w-[1180px] mx-auto flex flex-wrap items-center justify-between gap-2 bg-[#1D1F22]/92 backdrop-blur border-2 border-[#4C4A46] rounded-2xl px-3 py-2 shadow-xl">
+    <div id="hudLogoTrigger" class="flex items-center gap-2 cursor-pointer select-none" title="SAVE FILE 2026 → 2027">
+      <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#E85D52] border-2 border-[#FBF3DF] shadow">
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="#FBF3DF"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      </span>
+      <div class="leading-tight">
+        <div class="font-pixel text-[9px] sm:text-xs text-[#F6CE68] tracking-wide">SAVE FILE 2026→2027</div>
+        <div class="text-[11px] text-[#E6DEC8] hidden sm:block">Buku Pop-Up Kita • 7 Lembaran</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      <button onclick="openStampAlbumPopup()" class="stud-btn bg-[#F6CE68] text-[#3D2E28] px-2.5 py-1.5 rounded-xl font-pixel text-[9px] min-h-[36px] flex items-center gap-1">
+        <span>★</span> <span id="hudStampCount">0/7</span>
+      </button>
+      <button onclick="toggleSfx()" id="hudSfxBtn" class="stud-btn bg-[#7BA067] text-[#FBF3DF] px-2.5 py-1.5 rounded-xl font-pixel text-[9px] min-h-[36px]">SFX ON</button>
+      <button onclick="toggleLiteMotion()" id="hudLiteBtn" class="stud-btn bg-[#4B5261] text-[#FBF3DF] px-2.5 py-1.5 rounded-xl font-pixel text-[8px] sm:text-[9px] min-h-[36px]">Animasi Penuh</button>
+    </div>
+  </div>
+</header>
+
+<div id="toastWrap" class="fixed top-20 left-1/2 -translate-x-1/2 z-[260] pointer-events-none flex flex-col items-center gap-1"></div>
+<div id="camFlash"></div>
+
+<!-- ==================== MAIN POP-UP BOOK ==================== -->
+<main class="book-scene mt-2 sm:mt-4">
+  <div id="book-stage">
+    <div class="book-shell">
+      <div id="bookSpread" class="book-spread paper-grain"></div>
+      <div class="spine-shadow"></div>
+      <nav id="sideTabs" class="side-tabs" aria-label="Navigasi Lembaran">
+        <button class="side-tab bg-[#7BA067] text-[#FBF3DF]" data-sheet="1" onclick="window.BookAPI.goToSpread(1)">1.<br>Pubdok</button>
+        <button class="side-tab bg-[#E85D52] text-[#FBF3DF]" data-sheet="2" onclick="window.BookAPI.goToSpread(2)">2.<br>Bioskop</button>
+        <button class="side-tab bg-[#87B8D4] text-[#1E3156]" data-sheet="3" onclick="window.BookAPI.goToSpread(3)">3.<br>17.11</button>
+        <button class="side-tab bg-[#F0A07B] text-[#3D2E28]" data-sheet="4" onclick="window.BookAPI.goToSpread(4)">4.<br>Studio</button>
+        <button class="side-tab bg-[#F6CE68] text-[#3D2E28]" data-sheet="5" onclick="window.BookAPI.goToSpread(5)">5.<br>Mixtape</button>
+        <button class="side-tab bg-[#6B8BA4] text-[#FBF3DF]" data-sheet="6" onclick="window.BookAPI.goToSpread(6)">6.<br>Surat</button>
+        <button class="side-tab bg-[#3B3463] text-[#F6CE68]" data-sheet="7" onclick="window.BookAPI.goToSpread(7)">7.<br>2027</button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="max-w-[820px] mx-auto mt-5 flex items-center justify-between gap-3 px-2">
+    <button id="prevBtn" onclick="window.BookAPI.goToSpread(state.spread-1)" class="stud-btn bg-[#FBF3DF] text-[#3D2E28] px-4 py-2.5 rounded-2xl font-pixel text-[10px] sm:text-xs min-h-[44px]">← PREV</button>
+    <div id="progressDots" class="flex items-center gap-2"></div>
+    <button id="nextBtn" onclick="window.BookAPI.goToSpread(state.spread+1)" class="stud-btn bg-[#F6CE68] text-[#3D2E28] px-4 py-2.5 rounded-2xl font-pixel text-[10px] sm:text-xs min-h-[44px]">NEXT →</button>
+  </div>
+</main>
+
+<!-- ==================== BUKU MENJAUH + POP-UP FOCUS MODAL ==================== -->
+<div id="popupBackdrop" onclick="if(event.target===this) window.BookAPI.closeFocusPopup()">
+  <div id="popupCard" class="bg-[#FBF3DF] border-4 border-[#3D2E28] rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto nice-scroll p-5 shadow-2xl relative">
+    <div class="flex items-start justify-between gap-3 mb-3">
+      <div>
+        <span id="popupBadge" class="font-pixel text-[9px] px-2.5 py-1 rounded-lg bg-[#E85D52] text-[#FBF3DF] inline-block mb-1">POP-UP</span>
+        <h3 id="popupTitle" class="font-ui font-bold text-xl text-[#3D2E28] leading-tight">Judul</h3>
+        <p id="popupSubtitle" class="font-hand text-lg text-[#6B8BA4] font-bold leading-tight"></p>
+      </div>
+      <button onclick="window.BookAPI.closeFocusPopup()" class="stud-btn bg-[#E85D52] text-white w-9 h-9 rounded-xl font-pixel text-sm shrink-0">×</button>
+    </div>
+    <div id="popupBody"></div>
+  </div>
+</div>
+
+<div id="phase2-mini-player-mount"></div>
+
+<!-- ==================== HIDDEN CREATOR / CURATOR DRAWER ==================== -->
+<div id="creatorDrawerBackdrop" class="fixed inset-0 z-[220] hidden bg-black/55 backdrop-blur-[2px] flex justify-end" onclick="if(event.target===this) closeCreatorDrawer()">
+  <aside id="creatorDrawer" class="w-full max-w-lg h-full bg-[#FBF3DF] border-l-4 border-[#3D2E28] shadow-2xl flex flex-col overflow-hidden">
+    <div class="p-4 bg-[#26282B] text-[#FBF3DF] border-b-4 border-[#3D2E28] flex items-start justify-between gap-2 shrink-0">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="font-pixel text-[8px] px-2 py-0.5 rounded bg-[#E85D52] text-white">MODE KURATOR</span>
+          <span id="creatorSlotPill" class="font-pixel text-[8px] px-2 py-0.5 rounded bg-[#F6CE68] text-[#3D2E28]">Foto: 0 / 11 Slot</span>
+        </div>
+        <h2 class="font-ui font-bold text-lg leading-tight">Mode Kurator (Khusus Kamu)</h2>
+        <p class="text-[11px] text-[#E6DEC8] mt-1 leading-snug">
+          Upload semua foto & edit teks di sini → klik <strong>Export HTML Final</strong> → kirim file itu (atau upload ke Netlify/GitHub Pages). Semua foto langsung tertanam & otomatis muncul di HP pacarmu tanpa dia perlu upload!
+        </p>
+      </div>
+      <button type="button" onclick="closeCreatorDrawer()" class="stud-btn bg-[#E85D52] text-white w-9 h-9 rounded-xl font-pixel text-sm shrink-0">×</button>
+    </div>
+
+    <div id="creatorDrawerBody" class="flex-1 overflow-y-auto nice-scroll p-4 space-y-4 text-sm"></div>
+
+    <div class="p-3 bg-[#EFE4CC] border-t-4 border-[#3D2E28] flex flex-wrap gap-2 shrink-0">
+      <button type="button" onclick="saveCreatorDraft()" class="stud-btn bg-[#6B8BA4] text-white px-3 py-2 rounded-xl font-pixel text-[8px]">💾 Simpan Draf</button>
+      <button type="button" onclick="previewAsRecipient()" class="stud-btn bg-[#F6CE68] text-[#3D2E28] px-3 py-2 rounded-xl font-pixel text-[8px]">👀 Preview Pacar</button>
+      <button type="button" onclick="exportFinalHtml()" class="flex-1 stud-btn bg-[#7BA067] text-white px-3 py-2 rounded-xl font-pixel text-[8.5px]">📦 Export HTML Final!</button>
+    </div>
+  </aside>
+</div>
+
+<script id="book-config-script">
+/* ============================================================================
+   DEFAULT_CONFIG (Source of Truth — Baked into Exported Final HTML)
+   ============================================================================ */
+window.DEFAULT_CONFIG = /*__DEFAULT_CONFIG_START__*/{
+  "cewekName": "Aku",
+  "cowokName": "Kamu",
+  "waNumber": "",
+  "pkkmbTitle": "PKKMB 2026",
+  "glassesDialogueTop": "Minus berapa sih? Kok kacamata kita mirip banget...",
+  "glassesDialogueReply": "Coba pinjem bentar deh, aku penasaran!",
+  "janjiwMenu1": "Es Kopi Susu",
+  "janjiwMenu2": "Es Matcha Latte",
+  "janjiwNote": "Buff: +50 Caffeine • Nemenin sampai kredit akhir!",
+  "jadianDate": "17 November 2026",
+  "jadianShort": "17.11.2026",
+  "bouquetNote": "Buket biru pertama dari kamu. Dinginnya kebun teh hari itu justru jadi momen paling hangat di 2026 — dan bunganya aku simpan di sini biar nggak pernah layu.",
+  "spread1": {
+    "snapPhoto": "",
+    "mePhoto": "",
+    "himPhoto": ""
+  },
+  "spread2": {
+    "bonusPhotos": ["", "", ""],
+    "scratchPhoto": "",
+    "janjiwPhoto": ""
+  },
+  "spread3": {
+    "tagPhoto": "",
+    "tagCaption": "17.11.2026 · Kebun Teh",
+    "tagMessage": "Buket biru pertama dari kamu. Dinginnya kebun teh hari itu justru jadi momen paling hangat di 2026 — dan bunganya aku simpan di sini biar nggak pernah layu."
+  },
+  "spread4": {
+    "photos": ["", "", "", ""]
+  },
+  "movies": [
+    { "id": "spiderman", "title": "Spider-Man", "date": "Okt 2026", "seat": "ROW C • 07-08", "badge": "HERO ACTION", "color": "#B83232", "reactionC": "Adegan ayun-ayunannya gokil banget!", "reactionM": "Jangan nyolong popcorn terus ya~" },
+    { "id": "insidious", "title": "Insidious", "date": "Okt 2026", "seat": "ROW D • 05-06", "badge": "HOROR • AWAS!", "color": "#7D1A23", "reactionC": "Jangan tutup mata yaa! Eh aku juga merem deng..", "reactionM": "Tenang, pegangan aja kok aman!" },
+    { "id": "mieayam", "title": "Seporsi Mie Ayam Sebelum Mati", "date": "Nov 2026", "seat": "ROW B • 09-10", "badge": "WARM & COZY", "color": "#C87D32", "reactionC": "Habis nonton ini langsung laper mie ayam!", "reactionM": "Ayo cari mie ayam enak habis ini!" },
+    { "id": "3726mdpl", "title": "3726 MDPL", "date": "Nov 2026", "seat": "ROW E • 03-04", "badge": "ROMANS & ALAM", "color": "#4B7A72", "reactionC": "Vibe-nya adem banget kayak kebun teh!", "reactionM": "Kapan-kapan kita naik gunung bareng ya?" },
+    { "id": "doomsday", "title": "Avengers: Doomsday", "date": "Des 2026", "seat": "ROW A • 07-08", "badge": "EPIC FINALE", "color": "#2D6A4F", "reactionC": "Wajib nonton bareng sampai post-credit!", "reactionM": "Misi terakhir bioskop 2026 kita!" }
+  ],
+  "polaroids": [
+    { "id": 1, "date": "Agu 2026", "place": "Sekre PKKMB", "story": "Hari pertama ngobrol seru di sela revisi poster & liputan!", "icon": "🎨" },
+    { "id": 2, "date": "Sep 2026", "place": "Kopi Janjiw", "story": "Ngopi bareng biar melek ngerjain tugas Pubdok.", "icon": "☕" },
+    { "id": 3, "date": "Nov 2026", "place": "Kebun Teh", "story": "Kabut dingin, bunga biru, dan resmi jadian 17.11.2026!", "icon": "🌿" }
+  ],
+  "studioCaption": "STUDIO KITA • 17.11.2026"
+}/*__DEFAULT_CONFIG_END__*/;
+</script>
+
+<script>
+/* ============================================================================
+   STATE, PRISTINE SNAPSHOT & SEPARATED PERSISTENCE
+   - Recipient Mode (default): reads window.DEFAULT_CONFIG strictly; progress
+     stored in `bookProgress_v2`.
+   - Creator Mode (?edit=1 / Ctrl+Shift+E / triple-click logo): draft stored
+     in `creatorDraft_v2`.
+   ============================================================================ */
+let PRISTINE_HTML = "";
+const PROGRESS_KEY = "bookProgress_v2";
+const DRAFT_KEY = "creatorDraft_v2";
+const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const urlParams = new URLSearchParams(window.location.search);
+const isCreatorUrl = urlParams.get("edit") === "1";
+
+function cloneDeep(obj) { return JSON.parse(JSON.stringify(obj)); }
+function loadJson(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
+function normalizeConfig(raw) {
+  const base = cloneDeep(window.DEFAULT_CONFIG);
+  const src = raw || {};
+  return {
+    ...base,
+    ...src,
+    spread1: { ...base.spread1, ...(src.spread1 || {}) },
+    spread2: {
+      ...base.spread2,
+      ...(src.spread2 || {}),
+      bonusPhotos: Array.isArray(src.spread2?.bonusPhotos) ? [...src.spread2.bonusPhotos, "", "", ""].slice(0, 3) : [...base.spread2.bonusPhotos]
+    },
+    spread3: { ...base.spread3, ...(src.spread3 || {}) },
+    spread4: {
+      ...base.spread4,
+      ...(src.spread4 || {}),
+      photos: Array.isArray(src.spread4?.photos) ? [...src.spread4.photos, "", "", "", ""].slice(0, 4) : [...base.spread4.photos]
+    }
+  };
+}
+
+const savedProgress = loadJson(PROGRESS_KEY);
+const savedDraft = isCreatorUrl ? loadJson(DRAFT_KEY) : null;
+
+const state = {
+  spread: 1,
+  sfxOn: true,
+  liteMotion: savedProgress?.liteMotion ?? prefersReduced,
+  creatorMode: false,
+  config: isCreatorUrl && savedDraft ? normalizeConfig(savedDraft) : normalizeConfig(window.DEFAULT_CONFIG),
+  stamps: savedProgress?.stamps || {},
+  // Spread 1
+  glassesLocked: false, swatchColor: "#E85D52", idFlipL: false, viewfinderOn: false, snaps: [],
+  // Spread 2
+  activeMovieId: "spiderman", curtainOpen: false, movieTalkIdx: 0, tapePeeled: false, ticketRipped: false,
+  // Spread 3
+  fogCleared: false, bouquetWrap: savedProgress?.bouquetWrap || "#5C7F9E", bouquetItems: savedProgress?.bouquetItems || [], bouquetTied: savedProgress?.bouquetTied || false, selectedStemId: null,
+  // Spread 4 (Studio Photostrip)
+  studioFrame: "#3C5675",
+  studioFilter: "original",
+  studioPrinted: savedProgress?.studioPrinted || false,
+  studioCountdown: null,
+  studioStickers: []
+};
+
+function saveState() {
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify({
+      stamps: state.stamps,
+      liteMotion: state.liteMotion,
+      bouquetWrap: state.bouquetWrap,
+      bouquetItems: state.bouquetItems,
+      bouquetTied: state.bouquetTied,
+      studioPrinted: state.studioPrinted
+    }));
+  } catch (e) {}
+}
+
+/* ============================================================================
+   WEB AUDIO SYNTHESIZED SFX
+   ============================================================================ */
+let audioCtx = null;
+function getAudioCtx() {
+  if (!state.sfxOn) return null;
+  if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+function tone(f, d = 0.08, t = "triangle", v = 0.11, dl = 0) {
+  const ctx = getAudioCtx(); if (!ctx) return;
+  const now = ctx.currentTime + dl, osc = ctx.createOscillator(), g = ctx.createGain();
+  osc.type = t; osc.frequency.setValueAtTime(f, now);
+  g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(v, now + 0.012); g.gain.exponentialRampToValueAtTime(0.001, now + d);
+  osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + d + 0.02);
+}
+function playSfx(name) {
+  if (name === "paper") { tone(210, .09, "sawtooth", .04); tone(165, .11, "triangle", .05, .04); }
+  else if (name === "pop") { tone(460, .05, "sine", .1); tone(760, .06, "triangle", .09, .03); }
+  else if (name === "chime") { [523, 659, 784].forEach((f, i) => tone(f, .16, "triangle", .1, i * .06)); }
+  else if (name === "sparkle") { [523, 659, 784, 1047].forEach((f, i) => tone(f, .18, "triangle", .1, i * .05)); }
+  else if (name === "clink") { tone(1480, .09, "sine", .09); tone(2210, .14, "triangle", .08, .015); tone(1860, .12, "sine", .06, .045); }
+  else if (name === "shutter") { tone(190, .03, "square", .11); tone(95, .08, "sawtooth", .08, .025); }
+  else if (name === "legoClick") { tone(390, .03, "square", .09); tone(940, .04, "triangle", .1, .02); }
+  else if (name === "rip") { [320, 240, 170, 120].forEach((f, i) => tone(f, .05, "sawtooth", .06, i * .03)); }
+  else if (name === "beep") { tone(880, .07, "square", .07); tone(1174, .1, "triangle", .09, .06); }
+  else if (name === "thwip") { tone(920, .055, "sawtooth", .06); tone(420, .08, "triangle", .05, .03); }
+  else if (name === "printWhir") { for (let i = 0; i < 6; i++) tone(150 + (i % 2) * 35, .06, "sawtooth", .03, i * .09); }
+  else if (name === "flowerTuck") { tone(620, .06, "sine", .09); tone(780, .08, "triangle", .07, .03); }
+  else tone(520, .05, "triangle", .07);
+}
+
+/* ============================================================================
+   TOAST & BUKU MENJAUH + POP-UP (`window.BookAPI`)
+   ============================================================================ */
+function showToast(msg, bg = "#F6CE68") {
+  const wrap = document.getElementById("toastWrap");
+  const el = document.createElement("div");
+  el.className = "px-4 py-2 rounded-2xl border-2 border-[#3D2E28] shadow-xl font-pixel text-[9px] sm:text-[10px] text-[#3D2E28]";
+  el.style.background = bg; el.textContent = msg;
+  wrap.innerHTML = ""; wrap.appendChild(el);
+  if (window.gsap && !state.liteMotion) {
+    gsap.fromTo(el, { y: -14, scale: 0.72, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.28, ease: "back.out(1.7)" });
+    gsap.to(el, { opacity: 0, y: -10, delay: 2.2, duration: 0.35, onComplete: () => el.remove() });
+  } else setTimeout(() => el.remove(), 2500);
+}
+
+let popupBusy = false;
+function openFocusPopup(htmlContent, { title = "", subtitle = "", badge = "POP-UP" } = {}) {
+  if (popupBusy) return;
+  popupBusy = true;
+  document.body.classList.add("popup-open");
+  document.getElementById("popupBadge").textContent = badge;
+  document.getElementById("popupTitle").textContent = title;
+  document.getElementById("popupSubtitle").textContent = subtitle;
+  document.getElementById("popupBody").innerHTML = htmlContent;
+  const bd = document.getElementById("popupBackdrop"), card = document.getElementById("popupCard"), stage = document.getElementById("book-stage");
+  bd.style.display = "flex";
+  playSfx("pop");
+  if (window.gsap && !state.liteMotion) {
+    gsap.timeline({ onComplete: () => popupBusy = false })
+      .to(stage, { scale: 0.83, y: 18, rotateX: 7, rotateY: -2, filter: "brightness(0.72)", duration: 0.44, ease: "power3.out" }, 0)
+      .fromTo(bd, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0)
+      .fromTo(card, { scale: 0.65, y: 45, rotation: -2.5, opacity: 0 }, { scale: 1, y: 0, rotation: 0, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 0.04);
+  } else {
+    stage.style.transform = "scale(0.9)"; stage.style.filter = "brightness(0.76)"; bd.style.opacity = "1"; popupBusy = false;
+  }
+}
+
+function closeFocusPopup() {
+  if (popupBusy) return;
+  const bd = document.getElementById("popupBackdrop");
+  if (!bd.style.display || bd.style.display === "none") return;
+  popupBusy = true; playSfx("paper");
+  const card = document.getElementById("popupCard"), stage = document.getElementById("book-stage");
+  const done = () => { bd.style.display = "none"; document.body.classList.remove("popup-open"); popupBusy = false; };
+  if (window.gsap && !state.liteMotion) {
+    gsap.timeline({ onComplete: done })
+      .to(card, { scale: 0.65, y: 36, rotation: 2, opacity: 0, duration: 0.28, ease: "power2.in" }, 0)
+      .to(bd, { opacity: 0, duration: 0.28 }, 0)
+      .to(stage, { scale: 1, y: 0, rotateX: 0, rotateY: 0, filter: "brightness(1)", duration: 0.38, ease: "power3.out" }, 0.03);
+  } else { stage.style.transform = ""; stage.style.filter = ""; done(); }
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeFocusPopup(); if (state.viewfinderOn) { state.viewfinderOn = false; renderSpread(); } }
+});
+
+function unlockStamp(id, label, iconSvg = "★") {
+  if (state.stamps[id]) return;
+  state.stamps[id] = { label, iconSvg };
+  saveState(); updateHud(); playSfx("sparkle");
+  showToast(`★ STAMP ${Object.keys(state.stamps).length}/7: ${label}!`, "#F6CE68");
+}
+
+function updateHud() {
+  document.getElementById("hudStampCount").textContent = `${Object.keys(state.stamps).length}/7`;
+  const sfx = document.getElementById("hudSfxBtn"); sfx.textContent = state.sfxOn ? "SFX ON" : "SFX OFF"; sfx.style.background = state.sfxOn ? "#7BA067" : "#6B6F75";
+  const lit = document.getElementById("hudLiteBtn"); lit.textContent = state.liteMotion ? "Animasi Ringan" : "Animasi Penuh"; lit.style.background = state.liteMotion ? "#E85D52" : "#4B5261";
+  document.body.classList.toggle("lite-motion", state.liteMotion);
+}
+function toggleSfx() { state.sfxOn = !state.sfxOn; updateHud(); if (state.sfxOn) playSfx("pop"); }
+function toggleLiteMotion() { state.liteMotion = !state.liteMotion; saveState(); updateHud(); playSfx("pop"); }
+
+let activeRafs = [];
+function stopCanvasLoops() { activeRafs.forEach(id => cancelAnimationFrame(id)); activeRafs = []; }
+function goToSpread(num) {
+  const n = Math.max(1, Math.min(7, Number(num)));
+  stopCanvasLoops(); state.spread = n; playSfx("paper"); renderSpread();
+}
+
+window.BookAPI = {
+  config: state.config, state, saveState, playSfx, unlockStamp, goToSpread, openFocusPopup, closeFocusPopup
+};
+
+/* ============================================================================
+   FAITHFUL INLINE SVG LEGO MINIFIGURE DUO + POSES
+   ============================================================================ */
+function getLegoCewekSvg({ size = 132, dieCut = true, hideGlasses = false, expr = "happy", prop = "" } = {}) {
+  const uid = "lc_" + Math.random().toString(36).slice(2, 7);
+  const eyeL = expr === "squint" ? `<path d="M50 54 Q54 50.5 58 54" stroke="#18191C" stroke-width="2.6" fill="none" stroke-linecap="round"/>` : `<circle cx="54" cy="53" r="3.6" fill="#18191C"/><circle cx="55.3" cy="51.6" r="1.25" fill="#FFF"/><path d="M50 50.5 L47.5 48.2" stroke="#18191C" stroke-width="1.6" stroke-linecap="round"/>`;
+  const eyeR = expr === "squint" || expr === "wink" ? `<path d="M68 54 Q72 50.5 76 54" stroke="#18191C" stroke-width="2.6" fill="none" stroke-linecap="round"/>` : `<circle cx="72" cy="53" r="3.6" fill="#18191C"/><circle cx="73.3" cy="51.6" r="1.25" fill="#FFF"/><path d="M76 50.5 L78.5 48.2" stroke="#18191C" stroke-width="1.6" stroke-linecap="round"/>`;
+  const mouth = expr === "squint" ? `<path d="M59 64 Q63 61.5 67 64" stroke="#221D1A" stroke-width="2" fill="none" stroke-linecap="round"/>` : `<path d="M55 61.5 Q63 69.5 71 61.5 Q63 63.5 55 61.5 Z" fill="#FFFFFF" stroke="#221D1A" stroke-width="2" stroke-linejoin="round"/>`;
+  const gl = hideGlasses ? "" : `<g stroke="#18191C" stroke-width="2.4" fill="none"><circle cx="53.5" cy="53" r="8.2" fill="rgba(255,255,255,0.14)"/><circle cx="72.5" cy="53" r="8.2" fill="rgba(255,255,255,0.14)"/><path d="M61.7 52.5 Q63 50.8 64.3 52.5"/><path d="M45.3 51.5 L42 50"/><path d="M80.7 51.5 L84 50"/></g>`;
+  const overlay = prop === "flower" ? `<g transform="translate(8,108) rotate(-20)"><circle cx="10" cy="10" r="8" fill="#FFF"/><circle cx="10" cy="10" r="3.5" fill="#E8C563"/></g>` : prop === "peace" ? `<text x="98" y="122" font-size="18">✌️</text>` : "";
+  return `<svg viewBox="0 0 126 198" width="${size}" class="select-none pointer-events-none"><defs>
+    <radialGradient id="${uid}_h" cx="42%" cy="35%" r="65%"><stop offset="0%" stop-color="#FFE04D"/><stop offset="65%" stop-color="#FFD21F"/><stop offset="100%" stop-color="#E5A200"/></radialGradient>
+    <linearGradient id="${uid}_hj" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34373E"/><stop offset="55%" stop-color="#1E2024"/><stop offset="100%" stop-color="#121316"/></linearGradient>
+    <linearGradient id="${uid}_cd" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#27406F"/><stop offset="50%" stop-color="#1D2E52"/><stop offset="100%" stop-color="#121E38"/></linearGradient>
+    ${dieCut ? `<filter id="${uid}_dc" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="5.2" result="dil"/><feFlood flood-color="#FFF" result="w"/><feComposite in="w" in2="dil" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>` : ""}
+  </defs><g ${dieCut ? `filter="url(#${uid}_dc)"` : ""}>
+    <rect x="38" y="176" width="22" height="12" rx="6" fill="#F8F9FA" stroke="#C5CBD3" stroke-width="1.5"/>
+    <rect x="66" y="176" width="22" height="12" rx="6" fill="#F8F9FA" stroke="#C5CBD3" stroke-width="1.5"/>
+    <path d="M40 128 L86 128 L97 177 Q63 183 29 177 Z" fill="#1E2024" stroke="#111214" stroke-width="1.5"/>
+    <g stroke="#3A3E45" stroke-width="1.5" opacity="0.6"><line x1="48" y1="129" x2="41" y2="177"/><line x1="56" y1="129" x2="53" y2="179"/><line x1="63" y1="129" x2="63" y2="180"/><line x1="70" y1="129" x2="73" y2="179"/><line x1="78" y1="129" x2="85" y2="177"/></g>
+    <path d="M34 86 Q20 100 18 124 L31 128 Q35 110 42 98 Z" fill="url(#${uid}_cd)" stroke="#101B32" stroke-width="1.5"/>
+    <path d="M92 86 Q106 100 108 124 L95 128 Q91 110 84 98 Z" fill="url(#${uid}_cd)" stroke="#101B32" stroke-width="1.5"/>
+    <path d="M18 128 A9 9 0 1 0 28 143 L25 138 A4.2 4.2 0 1 1 22 132 Z" fill="url(#${uid}_h)" stroke="#C98D00" stroke-width="1.2"/>
+    <path d="M108 128 A9 9 0 1 1 98 143 L101 138 A4.2 4.2 0 1 0 104 132 Z" fill="url(#${uid}_h)" stroke="#C98D00" stroke-width="1.2"/>
+    <path d="M36 82 Q63 76 90 82 L94 130 Q63 135 32 130 Z" fill="url(#${uid}_cd)" stroke="#0E1930" stroke-width="1.6"/>
+    <path d="M55 82 L71 82 L70 129 L56 129 Z" fill="#F8FAFC"/>
+    <rect x="33" y="123" width="60" height="7" rx="2" fill="#152340"/>
+    <rect x="40" y="106" width="12" height="10" rx="2" fill="#182848" stroke="#314B80" stroke-width="1.2"/>
+    <circle cx="72" cy="91" r="2.2" fill="#FFF"/><circle cx="72" cy="100" r="2.2" fill="#FFF"/><circle cx="72" cy="109" r="2.2" fill="#FFF"/><circle cx="72" cy="118" r="2.2" fill="#FFF"/>
+    <rect x="52" y="73" width="22" height="10" rx="3" fill="#E6A900"/>
+    <path d="M29 52 C27 19, 99 19, 97 52 C98 76, 88 86, 63 87 C38 86, 28 76, 29 52 Z" fill="url(#${uid}_hj)"/>
+    <rect x="42" y="34" width="42" height="40" rx="13" fill="url(#${uid}_h)" stroke="#C98D00" stroke-width="1.2"/>
+    <path d="M48 45 Q54 41.5 59 44.5 M67 44.5 Q72 41.5 78 45" stroke="#1E2024" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    ${eyeL}${eyeR}<ellipse cx="48" cy="59.5" rx="3.8" ry="2.1" fill="#F28B82" opacity="0.4"/><ellipse cx="78" cy="59.5" rx="3.8" ry="2.1" fill="#F28B82" opacity="0.4"/>${mouth}${gl}
+    <path d="M26 78 C32 68, 48 73, 63 77 C79 73, 94 68, 100 78 C99 90, 86 92, 63 92 C40 92, 27 90, 26 78 Z" fill="url(#${uid}_hj)"/>
+    <path d="M77 80 Q91 84 93 116 L80 120 Q78 96 72 86 Z" fill="#23262B"/>
+    ${overlay}
+  </g></svg>`;
+}
+
+function getLegoCowokSvg({ size = 132, dieCut = true, expr = "happy", prop = "" } = {}) {
+  const uid = "lm_" + Math.random().toString(36).slice(2, 7);
+  const eyeR = expr === "wink" ? `<path d="M68 53 Q72 49.5 76 53" stroke="#18191C" stroke-width="2.6" fill="none" stroke-linecap="round"/>` : `<circle cx="72" cy="53" r="3.6" fill="#18191C"/><circle cx="73.3" cy="51.6" r="1.2" fill="#FFF"/>`;
+  const overlay = prop === "coffee" ? `<text x="6" y="128" font-size="18">☕</text>` : prop === "peace" ? `<text x="6" y="120" font-size="18">✌️</text>` : "";
+  return `<svg viewBox="0 0 126 198" width="${size}" class="select-none pointer-events-none"><defs>
+    <radialGradient id="${uid}_h" cx="42%" cy="35%" r="65%"><stop offset="0%" stop-color="#FFE04D"/><stop offset="65%" stop-color="#FFD21F"/><stop offset="100%" stop-color="#E5A200"/></radialGradient>
+    <linearGradient id="${uid}_hr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#353840"/><stop offset="55%" stop-color="#1C1E22"/><stop offset="100%" stop-color="#101215"/></linearGradient>
+    <linearGradient id="${uid}_jn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#87B8E6"/><stop offset="55%" stop-color="#6FA0D6"/><stop offset="100%" stop-color="#5381B3"/></linearGradient>
+    <pattern id="${uid}_st" width="9" height="10" patternUnits="userSpaceOnUse"><rect width="9" height="10" fill="#FFF"/><rect x="2.2" width="2.4" height="10" fill="#1D5CA8"/></pattern>
+    ${dieCut ? `<filter id="${uid}_dc" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="5.2" result="dil"/><feFlood flood-color="#FFF" result="w"/><feComposite in="w" in2="dil" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>` : ""}
+  </defs><g ${dieCut ? `filter="url(#${uid}_dc)"` : ""}>
+    <rect x="35" y="176" width="25" height="12" rx="6" fill="#F8F9FA" stroke="#B6C0CD" stroke-width="1.5"/>
+    <rect x="66" y="176" width="25" height="12" rx="6" fill="#F8F9FA" stroke="#B6C0CD" stroke-width="1.5"/>
+    <rect x="35" y="128" width="56" height="50" rx="5" fill="url(#${uid}_jn)" stroke="#476F99" stroke-width="1.5"/>
+    <line x1="63" y1="138" x2="63" y2="178" stroke="#476F99" stroke-width="2"/>
+    <rect x="35" y="128" width="56" height="7" fill="#5D8EC2" stroke="#476F99" stroke-width="1.2"/>
+    <path d="M35 84 Q21 98 18 122 L32 126 Q35 108 42 96 Z" fill="url(#${uid}_st)" stroke="#1D5CA8" stroke-width="1.4"/>
+    <rect x="16" y="119" width="17" height="7" rx="3" fill="#FFF" stroke="#1D5CA8" stroke-width="1.4"/>
+    <path d="M91 84 Q105 98 108 122 L94 126 Q91 108 84 96 Z" fill="url(#${uid}_st)" stroke="#1D5CA8" stroke-width="1.4"/>
+    <rect x="93" y="119" width="17" height="7" rx="3" fill="#FFF" stroke="#1D5CA8" stroke-width="1.4"/>
+    <path d="M19 128 A9 9 0 1 0 29 143 L26 138 A4.2 4.2 0 1 1 23 132 Z" fill="url(#${uid}_h)" stroke="#C98D00" stroke-width="1.2"/>
+    <path d="M107 128 A9 9 0 1 1 97 143 L100 138 A4.2 4.2 0 1 0 103 132 Z" fill="url(#${uid}_h)" stroke="#C98D00" stroke-width="1.2"/>
+    <path d="M36 82 Q63 77 90 82 L94 129 Q63 134 32 129 Z" fill="url(#${uid}_st)" stroke="#1D5CA8" stroke-width="1.5"/>
+    <path d="M51 81 L75 81 L63 94 Z" fill="#FFF" stroke="#1D5CA8" stroke-width="1.3"/>
+    <path d="M46 80 L55 88 L63 82 L58 78 Z M80 80 L71 88 L63 82 L68 78 Z" fill="#FFF" stroke="#1D5CA8" stroke-width="1.4"/>
+    <circle cx="63" cy="96" r="2.2" fill="#18437A"/><circle cx="63" cy="107" r="2.2" fill="#18437A"/><circle cx="63" cy="118" r="2.2" fill="#18437A"/>
+    <rect x="70" y="96" width="14" height="13" rx="2" fill="url(#${uid}_st)" stroke="#1D5CA8" stroke-width="1.4"/>
+    <rect x="52" y="73" width="22" height="10" rx="3" fill="#E6A900"/>
+    <rect x="42" y="34" width="42" height="40" rx="12" fill="url(#${uid}_h)" stroke="#C98D00" stroke-width="1.2"/>
+    <path d="M49 45 Q54 42.5 59 44.5 M67 44.5 Q72 42.5 77 45" stroke="#18191C" stroke-width="2.9" fill="none" stroke-linecap="round"/>
+    <circle cx="54" cy="53" r="3.6" fill="#18191C"/><circle cx="55.3" cy="51.6" r="1.2" fill="#FFF"/>${eyeR}
+    <path d="M56 61 Q63 66.5 70 61" stroke="#221D1A" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+    <path d="M36 47 C27 32, 34 15, 50 15 C57 8, 73 9, 80 16 C96 18, 99 36, 89 48 C87 40, 82 37, 75 38 C65 39, 55 37, 45 40 C40 41, 38 44, 36 47 Z" fill="url(#${uid}_hr)"/>
+    ${overlay}
+  </g></svg>`;
+}
+
+function svgPaperHand() {
+  return `<svg viewBox="0 0 64 42" class="w-12 drop-shadow"><path d="M18 0 L46 0 L48 22 C48 32 39 38 32 38 C25 38 16 32 16 22 Z" fill="#FFE0C2" stroke="#3D2E28" stroke-width="2.5"/><path d="M24 22 L24 35 M32 24 L32 37 M40 22 L40 35" stroke="#3D2E28" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+}
+
+/* ============================================================================
+   DIE-CUT 2 CUP "JANJI JIWA" SVG HELPER (REUSABLE)
+   ============================================================================ */
+function renderJanjiJiwaDuoSVG(size = 160, interactive = false) {
+  const uid = "jj_" + Math.random().toString(36).slice(2, 7);
+  const w = size, h = Math.round(size * 0.86);
+  const cls = interactive ? "jj-duo-svg cursor-pointer select-none" : "select-none pointer-events-none";
+  return `<svg viewBox="0 0 210 180" width="${w}" height="${h}" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="${uid}_dc" x="-14%" y="-14%" width="128%" height="128%">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="5" result="dil"/>
+        <feFlood flood-color="#FFFDF7" result="wh"/>
+        <feComposite in="wh" in2="dil" operator="in" result="ring"/>
+        <feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#1E1410" flood-opacity="0.28"/>
+        <feMerge><feMergeNode in="ring"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <linearGradient id="${uid}_c1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#8B5A3C"/><stop offset="48%" stop-color="#C89B6E"/><stop offset="100%" stop-color="#F5E6CC"/>
+      </linearGradient>
+      <linearGradient id="${uid}_c2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#5C3A28"/><stop offset="48%" stop-color="#A46B43"/><stop offset="100%" stop-color="#EBD3B5"/>
+      </linearGradient>
+      <linearGradient id="${uid}_lid" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#3E2A22"/><stop offset="35%" stop-color="#261914"/><stop offset="100%" stop-color="#1A110E"/>
+      </linearGradient>
+    </defs>
+    <g filter="url(#${uid}_dc)">
+      <!-- Kraft Paper Coaster -->
+      <ellipse cx="105" cy="154" rx="82" ry="18" fill="#D4AE7E" stroke="#3D2E28" stroke-width="2.4"/>
+      <ellipse cx="105" cy="154" rx="71" ry="12" fill="none" stroke="#8C643C" stroke-width="1.3" stroke-dasharray="5 4"/>
+
+      <!-- LEFT CUP: Es Kopi Susu -->
+      <g class="jj-cup-l" style="transform-origin:68px 146px;">
+        <g transform="translate(18,22) rotate(-7 48 122)">
+          <!-- Straw -->
+          <rect x="33" y="-6" width="8" height="44" rx="4" transform="rotate(-14 37 22)" fill="#B83232" stroke="#2B1B15" stroke-width="2"/>
+          <!-- Cup Body -->
+          <path d="M16 40 L76 40 L67 128 Q46 135 25 128 Z" fill="url(#${uid}_c1)" stroke="#2B1B15" stroke-width="2.6" stroke-linejoin="round"/>
+          <!-- Ice Cubes -->
+          <rect x="24" y="48" width="15" height="14" rx="3" transform="rotate(-12 31 55)" fill="#FFFFFF" fill-opacity="0.48" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1"/>
+          <rect x="44" y="46" width="16" height="15" rx="3" transform="rotate(14 52 53)" fill="#FFFFFF" fill-opacity="0.42" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1"/>
+          <rect x="36" y="61" width="14" height="12" rx="3" transform="rotate(5 43 67)" fill="#FFFFFF" fill-opacity="0.32"/>
+          <!-- Condensation Dots -->
+          <circle cx="24" cy="112" r="2.1" fill="#FFFFFF" fill-opacity="0.7"/>
+          <circle cx="63" cy="110" r="1.8" fill="#FFFFFF" fill-opacity="0.65"/>
+          <circle cx="60" cy="121" r="1.4" fill="#FFFFFF" fill-opacity="0.6"/>
+          <!-- White Label Band -->
+          <path d="M19 72 L73 72 L70 105 L22 105 Z" fill="#FFFDF7" stroke="#3D2E28" stroke-width="1.6"/>
+          <text x="46" y="88" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="11.5" fill="#2B1B15" letter-spacing="-0.2">Janji Jiwa</text>
+          <path d="M46 95 C43.5 92.2 40 94.2 42.5 96.8 L46 100 L49.5 96.8 C52 94.2 48.5 92.2 46 95 Z" fill="#E85D52"/>
+          <text x="46" y="118" text-anchor="middle" font-family="Silkscreen,monospace" font-size="5.6" fill="#5C3A28">KOPI SUSU</text>
+          <!-- Glossy Lid -->
+          <path d="M11 40 Q46 18 81 40 Z" fill="url(#${uid}_lid)" stroke="#1E1410" stroke-width="2.4"/>
+          <rect x="10" y="37" width="72" height="7" rx="3.5" fill="#2E1F19" stroke="#1E1410" stroke-width="2"/>
+          <path d="M24 31 Q36 25 46 27" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.45"/>
+        </g>
+      </g>
+
+      <!-- RIGHT CUP: Es Kopi Soklat / Caramel -->
+      <g class="jj-cup-r" style="transform-origin:142px 146px;">
+        <g transform="translate(102,22) rotate(7 44 122)">
+          <!-- Straw -->
+          <rect x="52" y="-6" width="8" height="44" rx="4" transform="rotate(14 56 22)" fill="#2B1B15" stroke="#1E1410" stroke-width="2"/>
+          <!-- Cup Body -->
+          <path d="M16 40 L76 40 L67 128 Q46 135 25 128 Z" fill="url(#${uid}_c2)" stroke="#2B1B15" stroke-width="2.6" stroke-linejoin="round"/>
+          <!-- Ice Cubes -->
+          <rect x="23" y="47" width="16" height="14" rx="3" transform="rotate(-8 31 54)" fill="#FFFFFF" fill-opacity="0.44" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1"/>
+          <rect x="45" y="47" width="15" height="15" rx="3" transform="rotate(16 52 54)" fill="#FFFFFF" fill-opacity="0.48" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1"/>
+          <rect x="33" y="61" width="13" height="12" rx="3" fill="#FFFFFF" fill-opacity="0.3"/>
+          <!-- Condensation Dots -->
+          <circle cx="26" cy="115" r="1.9" fill="#FFFFFF" fill-opacity="0.7"/>
+          <circle cx="62" cy="109" r="2.2" fill="#FFFFFF" fill-opacity="0.65"/>
+          <!-- White Label Band -->
+          <path d="M19 72 L73 72 L70 105 L22 105 Z" fill="#FFFDF7" stroke="#3D2E28" stroke-width="1.6"/>
+          <text x="46" y="88" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="11.5" fill="#2B1B15" letter-spacing="-0.2">Janji Jiwa</text>
+          <path d="M46 95 C43.5 92.2 40 94.2 42.5 96.8 L46 100 L49.5 96.8 C52 94.2 48.5 92.2 46 95 Z" fill="#E85D52"/>
+          <text x="46" y="118" text-anchor="middle" font-family="Silkscreen,monospace" font-size="5.6" fill="#3D2E28">EST. 2018</text>
+          <!-- Glossy Lid -->
+          <path d="M11 40 Q46 18 81 40 Z" fill="url(#${uid}_lid)" stroke="#1E1410" stroke-width="2.4"/>
+          <rect x="10" y="37" width="72" height="7" rx="3.5" fill="#2E1F19" stroke="#1E1410" stroke-width="2"/>
+          <path d="M24 31 Q36 25 46 27" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.45"/>
+        </g>
+      </g>
+
+      <!-- Floating Heart & Sparkles between straws -->
+      <g class="jj-heart float-soft">
+        <path d="M105 26 C99 18 90 24 96 32 L105 41 L114 32 C120 24 111 18 105 26 Z" fill="#E85D52" stroke="#3D2E28" stroke-width="2"/>
+        <path d="M84 18 L86 24 L92 26 L86 28 L84 34 L82 28 L76 26 L82 24 Z" fill="#F6CE68" stroke="#3D2E28" stroke-width="1.2"/>
+        <path d="M126 14 L127.5 19 L132.5 20.5 L127.5 22 L126 27 L124.5 22 L119.5 20.5 L124.5 19 Z" fill="#F6CE68" stroke="#3D2E28" stroke-width="1.2"/>
+      </g>
+    </g>
+  </svg>`;
+}
+function triggerJanjiCheers(el) {
+  playSfx("clink");
+  if (window.gsap && !state.liteMotion && el) {
+    const l = el.querySelector(".jj-cup-l"), r = el.querySelector(".jj-cup-r"), h = el.querySelector(".jj-heart");
+    if (l && r) {
+      gsap.fromTo(l, { rotation: 0 }, { rotation: 9, duration: 0.16, yoyo: true, repeat: 1, ease: "back.out(2)" });
+      gsap.fromTo(r, { rotation: 0 }, { rotation: -9, duration: 0.16, yoyo: true, repeat: 1, ease: "back.out(2)" });
+    }
+    if (h) gsap.fromTo(h, { scale: 1 }, { scale: 1.38, y: -8, duration: 0.22, yoyo: true, repeat: 1, ease: "back.out(2)" });
+  }
+  showToast("🥂 Cheers! Janji Jiwa berdua!", "#F6CE68");
+}
+
+/* ============================================================================
+   5 BESPOKE MOVIE POSTER SVGs (SPREAD 2)
+   ============================================================================ */
+function svgMoviePoster(id, large = false) {
+  const cls = large ? "w-full h-full" : "w-12 h-16";
+  if (id === "spiderman") return `<svg viewBox="0 0 160 110" class="${cls}" preserveAspectRatio="xMidYMid slice"><rect width="160" height="110" fill="#1E2640"/><path d="M0 110 L0 70 L20 70 L20 48 L42 48 L42 64 L70 64 L70 36 L98 36 L98 62 L124 62 L124 46 L160 46 L160 110 Z" fill="#0B0E1A"/><path d="M0 0 L80 42 M0 0 L42 80 M160 0 L80 42 M160 0 L118 80" stroke="#E85D52" stroke-width="1.6" opacity="0.65"/><circle cx="80" cy="40" r="14" fill="#B83232" stroke="#F6CE68" stroke-width="2"/><text x="80" y="96" text-anchor="middle" font-family="Silkscreen" font-size="9" fill="#F6CE68">SPIDER-MAN</text></svg>`;
+  if (id === "insidious") return `<svg viewBox="0 0 160 110" class="${cls}" preserveAspectRatio="xMidYMid slice"><rect width="160" height="110" fill="#1A0B0E"/><rect x="58" y="18" width="44" height="72" fill="#4A1018" stroke="#D1495B" stroke-width="2.5"/><circle cx="80" cy="46" r="12" fill="#FF4D4D" opacity="0.35"/><circle cx="80" cy="46" r="4" fill="#FFD166"/><text x="80" y="102" text-anchor="middle" font-family="Silkscreen" font-size="9" fill="#FF6B6B">INSIDIOUS</text></svg>`;
+  if (id === "mieayam") return `<svg viewBox="0 0 160 110" class="${cls}" preserveAspectRatio="xMidYMid slice"><rect width="160" height="110" fill="#F4C983"/><path d="M44 58 Q80 100 116 58 Z" fill="#C8553D" stroke="#3D2E28" stroke-width="2.5"/><ellipse cx="80" cy="58" rx="36" ry="12" fill="#F9E19C" stroke="#3D2E28" stroke-width="2"/><path d="M58 54 Q68 46 78 54 T98 54" stroke="#E0A54B" stroke-width="3.5" fill="none"/><line x1="94" y1="26" x2="112" y2="54" stroke="#5C3D26" stroke-width="3"/><path d="M68 38 Q64 28 70 20 M84 36 Q80 26 86 18" stroke="#FFF" stroke-width="2.5" fill="none" stroke-linecap="round"/><text x="80" y="98" text-anchor="middle" font-family="Silkscreen" font-size="7.5" fill="#3D2E28">MIE AYAM</text></svg>`;
+  if (id === "3726mdpl") return `<svg viewBox="0 0 160 110" class="${cls}" preserveAspectRatio="xMidYMid slice"><rect width="160" height="110" fill="#B6D7DB"/><circle cx="122" cy="28" r="14" fill="#FFE6A3"/><path d="M0 110 L46 38 L86 84 L118 46 L160 110 Z" fill="#4B7A72"/><path d="M46 38 L34 58 L54 54 L62 60 Z" fill="#FFFFFF" opacity="0.8"/><text x="80" y="96" text-anchor="middle" font-family="Silkscreen" font-size="9" fill="#FBF3DF">3726 MDPL</text></svg>`;
+  return `<svg viewBox="0 0 160 110" class="${cls}" preserveAspectRatio="xMidYMid slice"><rect width="160" height="110" fill="#10251C"/><circle cx="80" cy="48" r="28" fill="none" stroke="#52B788" stroke-width="4" stroke-dasharray="10 6"/><path d="M62 62 L80 26 L98 62 Z" fill="#2D6A4F" stroke="#D8F3DC" stroke-width="2.5"/><text x="80" y="98" text-anchor="middle" font-family="Silkscreen" font-size="8" fill="#B7E4C7">DOOMSDAY</text></svg>`;
+}
+
+/* Edelweiss & Baby's Breath SVGs (Spread 3) */
+function svgEdelHead(cx, cy, s = 1, gold = false) {
+  let p = "";
+  for (let i = 0; i < 10; i++) p += `<ellipse cx="${cx}" cy="${cy-12*s}" rx="${4.6*s}" ry="${12*s}" transform="rotate(${i*36} ${cx} ${cy})" fill="${gold?'#FFF7D6':'#FBF9F2'}" stroke="${gold?'#E0B94A':'#C7D3DC'}" stroke-width="0.9"/>`;
+  return `${p}<circle cx="${cx}" cy="${cy}" r="${6.2*s}" fill="#E8C563" stroke="#C49A3A" stroke-width="0.9"/>`;
+}
+function svgStem(type) {
+  if (type === "edel-big") return `<svg viewBox="0 0 80 150" class="w-full h-full pointer-events-none"><path d="M40 42 Q37 92 40 144" stroke="#7E9A74" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M39 102 Q20 92 16 74 Q32 82 39 95 M40 112 Q60 100 63 82 Q48 92 40 106" fill="#9BB58E" stroke="#5A7550" stroke-width="1.2"/>${svgEdelHead(40,38,1.15)}</svg>`;
+  if (type === "edel-triple") return `<svg viewBox="0 0 100 150" class="w-full h-full pointer-events-none"><path d="M50 144 Q49 95 50 42 M50 105 Q32 76 26 56 M50 96 Q68 72 74 52" stroke="#7E9A74" stroke-width="3.2" fill="none" stroke-linecap="round"/>${svgEdelHead(26,52,0.72)}${svgEdelHead(74,48,0.76)}${svgEdelHead(50,36,0.88)}</svg>`;
+  if (type === "edel-bud") return `<svg viewBox="0 0 70 145" class="w-full h-full pointer-events-none"><path d="M35 140 Q32 88 38 48" stroke="#7E9A74" stroke-width="3.4" fill="none" stroke-linecap="round"/>${svgEdelHead(38,45,0.65)}</svg>`;
+  if (type === "edel-ribbon") return `<svg viewBox="0 0 84 150" class="w-full h-full pointer-events-none"><path d="M42 40 Q38 92 42 144" stroke="#7E9A74" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M33 102 L51 102 L48 111 L36 111 Z" fill="#F6CE68" stroke="#C49A3A" stroke-width="1.1"/><path d="M42 108 L31 128 M42 108 L53 128" stroke="#E8C563" stroke-width="3" stroke-linecap="round"/>${svgEdelHead(42,36,1.16,true)}</svg>`;
+  if (type === "baby-spray") {
+    const dots = [[24,34],[38,24],[52,32],[68,26],[80,40],[34,48],[50,46],[66,46],[44,62],[58,60],[20,50],[76,58]];
+    return `<svg viewBox="0 0 100 150" class="w-full h-full pointer-events-none"><path d="M50 144 Q48 100 50 48 M50 104 Q32 70 24 36 M50 96 Q68 68 78 42" stroke="#859E7C" stroke-width="2" fill="none"/>${dots.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7.2" fill="#FFF" stroke="#B7CFE0" stroke-width="1.3"/><circle cx="${x}" cy="${y}" r="2" fill="#E8F0F6"/>`).join("")}</svg>`;
+  }
+  return `<svg viewBox="0 0 76 140" class="w-full h-full pointer-events-none"><path d="M38 136 Q37 92 38 30 M38 92 Q28 66 26 42 M38 88 Q48 66 50 42" stroke="#859E7C" stroke-width="1.8" fill="none"/>${[[26,40],[38,28],[50,40],[34,54],[48,56]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6.2" fill="#FFF" stroke="#B7CFE0" stroke-width="1.2"/>`).join("")}</svg>`;
+}
+
+/* ============================================================================
+   NAV & STAGGER ENTRANCE
+   ============================================================================ */
+function updateNav() {
+  document.querySelectorAll(".side-tab").forEach(b => b.classList.toggle("active", Number(b.dataset.sheet) === state.spread));
+  document.getElementById("progressDots").innerHTML = [1,2,3,4,5,6,7].map(i => `<button onclick="window.BookAPI.goToSpread(${i})" class="w-3 h-3 rounded-full border-2 border-[#1D1F22] ${i===state.spread?'bg-[#F6CE68] scale-125':'bg-[#6C6A64]'}" aria-label="Lembar ${i}"></button>`).join("");
+  document.getElementById("prevBtn").disabled = state.spread === 1; document.getElementById("prevBtn").style.opacity = state.spread === 1 ? 0.45 : 1;
+  document.getElementById("nextBtn").disabled = state.spread === 7; document.getElementById("nextBtn").style.opacity = state.spread === 7 ? 0.45 : 1;
+  updateHud();
+}
+function animateLayers() {
+  if (!window.gsap || state.liteMotion) return;
+  const layers = document.querySelectorAll("#bookSpread .popup-layer");
+  if (layers.length) gsap.fromTo(layers, { rotateX: -52, transformOrigin: "bottom center", opacity: 0, y: 12 }, { rotateX: 0, opacity: 1, y: 0, duration: 0.52, stagger: 0.055, ease: "back.out(1.45)", clearProps: "transform" });
+}
+function renderSpread() {
+  const sp = document.getElementById("bookSpread");
+  if (state.spread === 1) renderSpread1(sp);
+  else if (state.spread === 2) renderSpread2(sp);
+  else if (state.spread === 3) renderSpread3(sp);
+  else if (state.spread === 4) renderSpread4(sp);
+  else if (state.spread === 5) renderSpread5Stub(sp);
+  else if (state.spread === 6) renderSpread6Stub(sp);
+  else renderSpread7Stub(sp);
+  updateNav(); requestAnimationFrame(animateLayers);
+}
+
+/* ============================================================================
+   SPREAD 1 — EPISODE 0: PUBDOK, OPTICAL LENS & FIRST SNAP AUTO POP-UP
+   ============================================================================ */
+function renderSpread1(spread) {
+  const sc = state.swatchColor;
+  spread.innerHTML = `
+    <div class="page-pane page-left flex flex-col justify-between gap-2.5" style="background:linear-gradient(160deg,#FBF3DF 0%,#EFE5CA 100%);">
+      <div class="flex items-center justify-between popup-layer">
+        <span class="font-pixel text-[9px] px-2 py-1 rounded-lg text-[#FBF3DF] border-2 border-[#3D2E28]" style="background:${sc}">EP 0 • DESAIN</span>
+        <span class="font-hand text-xl font-bold">${state.config.pkkmbTitle}</span>
+      </div>
+      <div class="relative rounded-2xl border-2 border-[#3D2E28] p-3 min-h-[385px]" style="background-color:#7BA067;background-image:linear-gradient(rgba(255,255,255,0.2) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.2) 1px,transparent 1px);background-size:18px 18px;">
+        <div class="text-center mb-1 popup-layer"><span class="font-pixel text-[8px] px-2.5 py-1 rounded-full bg-[#3D2E28] text-[#F6CE68] border border-[#FBF3DF]">PKKMB • BIDANG PUBDOK</span></div>
+        <div id="sticky1" class="drag-item absolute top-11 left-2 w-28 bg-[#F6CE68] border-2 border-[#3D2E28] rounded-sm px-2 py-1 shadow -rotate-3 font-hand text-base font-bold z-20">"Revisi ke-1!"</div>
+        <div id="sticky2" class="drag-item absolute top-12 right-2 w-28 bg-white border-2 border-[#3D2E28] rounded-sm px-2 py-1 shadow rotate-2 font-hand text-base font-bold z-10" style="color:${sc}">"Grid rapi!"</div>
+        <div id="cewekFaceZone" class="mt-20 flex flex-col items-center popup-layer">
+          <div class="sticker px-mid">${getLegoCewekSvg({ size: 126, hideGlasses: !state.glassesLocked, expr: state.glassesLocked ? "happy" : "squint" })}</div>
+          <span class="mt-1 px-2 py-0.5 rounded-full bg-[#3D2E28] text-[#FBF3DF] font-pixel text-[8px]">${state.config.cewekName} • DESAIN</span>
+        </div>
+        <div id="lensCard" class="relative mt-2 bg-white border-2 border-[#3D2E28] rounded-2xl px-3 py-2 shadow-lg overflow-hidden popup-layer">
+          <div class="font-pixel text-[8px]" style="color:${sc}">${state.glassesLocked?"✓ TERBACA JELAS!":"GESER LENSA KACAMATA KE SINI"}</div>
+          <div class="relative min-h-[44px]">
+            <p class="font-hand text-xl font-bold leading-snug text-[#3D2E28]" style="filter:${state.glassesLocked?'none':'blur(4.5px)'};user-select:none;">"${state.config.glassesDialogueTop}"</p>
+            ${!state.glassesLocked?`<p id="lensSharpLayer" class="font-hand text-xl font-bold leading-snug text-[#3D2E28] absolute inset-0 pointer-events-none" style="clip-path:circle(0px at 0px 0px);">"${state.config.glassesDialogueTop}"</p>`:""}
+          </div>
+          ${state.glassesLocked?`<p class="font-hand text-lg text-[#3C5675] font-bold">→ ${state.config.cowokName}: "${state.config.glassesDialogueReply}"</p>`:""}
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 popup-layer">
+        <div class="flex items-center gap-1.5">
+          ${["#F6CE68","#6B8BA4","#E85D52","#7BA067"].map(c=>`<button onclick="state.swatchColor='${c}';playSfx('pop');renderSpread();" class="w-7 h-7 rounded-lg border-2 border-[#3D2E28] ${sc===c?'ring-2 ring-[#3D2E28] scale-110':''}" style="background:${c}"></button>`).join("")}
+        </div>
+        <div class="flip-wrap w-[150px] h-[52px] ${state.idFlipL?'flipped':''}" onclick="state.idFlipL=!state.idFlipL;playSfx('legoClick');renderSpread();">
+          <div class="flip-inner">
+            <div class="flip-face bg-[#6B8BA4] border-2 border-[#3D2E28] rounded-xl px-2 py-1 text-[#FBF3DF] flex flex-col justify-center"><div class="font-pixel text-[7px] text-[#F6CE68]">ID PANITIA</div><div class="text-[11px] font-bold">DESAIN • FLIP</div></div>
+            <div class="flip-face flip-back bg-[#FBF3DF] border-2 border-[#3D2E28] rounded-xl px-2 py-1 flex flex-col justify-center"><div class="font-pixel text-[7px] text-[#E85D52]">SKILL +99</div><div class="text-[10px] font-bold">Revisi Estetik</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-pane page-right flex flex-col justify-between gap-2.5 ${state.viewfinderOn?'cursor-crosshair':''}" style="background:linear-gradient(160deg,#FBF3DF 0%,#E9E2D2 100%);" onclick="handleSpread1Snap()">
+      ${state.viewfinderOn?`<div class="absolute inset-2 border-4 border-dashed border-[#E85D52] rounded-xl pointer-events-none z-40 flex items-start justify-between p-2 font-pixel text-[9px] text-[#E85D52] bg-black/5"><span>[ + ] REC</span><span>KLIK BUAT MOTRET</span></div>`:""}
+      <div class="flex items-center justify-between popup-layer">
+        <span class="font-pixel text-[9px] px-2 py-1 rounded-lg bg-[#2B303A] text-[#F6CE68] border-2 border-[#3D2E28]">PUBDOK • DOKUMENTASI</span>
+        <button onclick="event.stopPropagation();state.viewfinderOn=!state.viewfinderOn;playSfx('pop');renderSpread();" class="stud-btn bg-[#2B303A] text-[#FBF3DF] px-2.5 py-1.5 rounded-lg font-pixel text-[8px] min-h-[36px]">${state.viewfinderOn?"■ TUTUP CAM":"◉ MODE KAMERA"}</button>
+      </div>
+      <div class="relative rounded-2xl border-2 border-[#3D2E28] p-3 bg-[#2B303A] text-[#FBF3DF] min-h-[385px] flex flex-col justify-between">
+        <div class="flex justify-between bg-[#171A20] border border-[#4B5261] rounded-lg px-2.5 py-1 font-pixel text-[7px] text-[#9AA5B8]"><span>SD 64GB</span><span>SNAP: ${state.snaps.length}</span><span class="text-[#F6CE68]">RAW ✓</span></div>
+        <div class="flex items-center justify-around my-2 popup-layer">
+          <div class="flex flex-col items-center">
+            <div class="sticker px-mid">${getLegoCowokSvg({ size: 126, expr: state.glassesLocked ? "wink" : "happy" })}</div>
+            <span class="mt-1 px-2 py-0.5 rounded-full bg-[#F6CE68] text-[#3D2E28] font-pixel text-[8px]">${state.config.cowokName} • DOKUM</span>
+          </div>
+          <svg viewBox="0 0 110 84" class="w-24 sticker float-soft cursor-pointer hidden sm:block" onclick="event.stopPropagation();state.viewfinderOn=true;playSfx('shutter');renderSpread();">
+            <rect x="18" y="8" width="24" height="12" rx="3" fill="#B83232" stroke="#FFF" stroke-width="2"/><rect x="6" y="18" width="98" height="58" rx="12" fill="#464E5E" stroke="#FFF" stroke-width="4"/><circle cx="55" cy="47" r="21" fill="#1C2029" stroke="#D5DCE6" stroke-width="4"/><circle cx="55" cy="47" r="10" fill="#3B6998"/><circle cx="50" cy="42" r="3" fill="#FFF" opacity="0.85"/>
+          </svg>
+        </div>
+        <div class="bg-[#FBF3DF] border-2 border-[#3D2E28] rounded-xl p-2 flex flex-wrap items-center justify-between gap-2 text-[#3D2E28]">
+          <div id="dragGlasses" class="drag-item inline-flex items-center gap-2 bg-[#FFF6DC] border-2 border-dashed border-[#3D2E28] px-2 py-1 rounded-xl z-30">
+            <svg viewBox="0 0 92 38" class="w-14 shrink-0 pointer-events-none"><circle cx="22" cy="19" r="13" fill="rgba(135,184,212,0.32)" stroke="#1E2024" stroke-width="3.5"/><circle cx="70" cy="19" r="13" fill="rgba(135,184,212,0.32)" stroke="#1E2024" stroke-width="3.5"/><path d="M35 18 Q46 11 57 18" stroke="#1E2024" stroke-width="3.5" fill="none"/></svg>
+            <span class="font-pixel text-[7px] text-[#E85D52]">${state.glassesLocked?"✓ OK":"DRAG!"}</span>
+          </div>
+          <button onclick="event.stopPropagation();snapGlassesComplete();" class="stud-btn bg-[#7BA067] text-white px-2.5 py-1.5 rounded-lg font-pixel text-[8px]">${state.glassesLocked?"✓ JELAS":"PASANG"}</button>
+        </div>
+        ${state.snaps.length ? `<div class="mt-2 flex items-center gap-2 overflow-x-auto nice-scroll pt-1">
+          ${state.snaps.map((sn, i) => `<button onclick="event.stopPropagation();openSnapModal(${i});" class="shrink-0 bg-white p-1 pb-2.5 border border-[#3D2E28] rounded shadow"><div class="w-11 h-8 bg-[#DCE8F2] flex items-center justify-center text-sm">${sn.icon}</div></button>`).join("")}
+        </div>` : ""}
+      </div>
+      <div class="flex items-center justify-between popup-layer">
+        <div id="dragIdPass" class="drag-item bg-[#2B303A] text-[#F6CE68] border-2 border-[#3D2E28] rounded-xl px-2.5 py-1.5 font-pixel text-[8px] z-30">ID PASS ➔</div>
+        <button id="cardReaderSlot" onclick="event.stopPropagation();playSfx('beep');goToSpread(2);" class="stud-btn bg-[#E85D52] text-[#FBF3DF] px-3 py-2 rounded-xl font-pixel text-[9px] min-h-[42px]">CARD READER →</button>
+      </div>
+    </div>
+  `;
+  setTimeout(initSpread1Draggables, 40);
+}
+function initSpread1Draggables() {
+  if (!window.gsap || !window.Draggable || state.spread !== 1) return;
+  try {
+    gsap.registerPlugin(Draggable);
+    Draggable.create(["#sticky1","#sticky2"], { type: "x,y", bounds: ".page-left", onPress(){ this.target.style.zIndex=40; playSfx("paper"); } });
+    Draggable.create("#dragGlasses", {
+      type: "x,y",
+      onDrag() {
+        if (state.glassesLocked) return;
+        const g = this.target.getBoundingClientRect(), c = document.getElementById("lensCard"), s = document.getElementById("lensSharpLayer");
+        if (!c || !s) return;
+        const r = c.getBoundingClientRect();
+        const cx = ((g.left + g.width * 0.36) - r.left) * (c.offsetWidth / r.width);
+        const cy = ((g.top + g.height * 0.5) - r.top) * (c.offsetHeight / r.height);
+        s.style.clipPath = `circle(42px at ${cx}px ${cy}px)`;
+      },
+      onRelease() {
+        if (state.glassesLocked) return;
+        const g = this.target.getBoundingClientRect();
+        const hit = el => { if (!el) return false; const r = el.getBoundingClientRect(); return !(g.right<r.left||g.left>r.right||g.bottom<r.top||g.top>r.bottom); };
+        if (hit(document.getElementById("lensCard")) || hit(document.getElementById("cewekFaceZone"))) snapGlassesComplete();
+      }
+    });
+    Draggable.create("#dragIdPass", {
+      type: "x,y",
+      onRelease() {
+        const rd = document.getElementById("cardReaderSlot"); if (!rd) return;
+        const a = this.target.getBoundingClientRect(), b = rd.getBoundingClientRect();
+        if (!(a.right<b.left||a.left>b.right||a.bottom<b.top||a.top>b.bottom)) { playSfx("beep"); goToSpread(2); }
+        else gsap.to(this.target, { x:0, y:0, duration:.3, ease:"back.out(1.6)" });
+      }
+    });
+  } catch (e) {}
+}
+function snapGlassesComplete() { state.glassesLocked = true; unlockStamp("s1", "Origin Story!", "👓"); renderSpread(); }
+function handleSpread1Snap() {
+  if (!state.viewfinderOn) return;
+  playSfx("shutter");
+  const fl = document.getElementById("camFlash"); fl.classList.remove("flash"); void fl.offsetWidth; fl.classList.add("flash");
+  const snap = { time: new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}), icon: ["📸","🎨","👓","🎬"][state.snaps.length % 4] };
+  state.snaps.push(snap);
+  // CRITICAL: Very FIRST snap immediately triggers Buku Menjauh + Pop-Up developing Polaroid!
+  if (state.snaps.length === 1) {
+    state.viewfinderOn = false;
+    renderSpread();
+    setTimeout(() => openSnapModal(0, true), 160);
+  } else {
+    showToast(`📸 Polaroid #${state.snaps.length} tercetak!`, "#FBF3DF");
+    renderSpread();
+  }
+}
+function openSnapModal(idx, isFirst = false) {
+  const sn = state.snaps[idx]; if (!sn) return;
+  const customSnap = state.config.spread1?.snapPhoto;
+  const photoInner = customSnap
+    ? `<img src="${customSnap}" alt="Polaroid Jepretan Pertama" class="w-full h-full object-cover" />`
+    : `<div class="flex items-end justify-center gap-2">${getLegoCewekSvg({ size: 84, dieCut: false })}${getLegoCowokSvg({ size: 84, dieCut: false, expr: "wink" })}</div>`;
+  openFocusPopup(`
+    <div class="bg-white p-3 pb-7 border-2 border-[#3D2E28] rounded-xl text-center shadow-lg max-w-sm mx-auto">
+      <div class="h-52 rounded-lg overflow-hidden bg-[#DCE8F2] flex flex-col items-center justify-center ${isFirst?'develop-chem':''}">
+        ${photoInner}
+      </div>
+      <div class="font-hand text-2xl font-bold mt-3 text-[#3D2E28]">"Jepretan Pertama di Pubdok! Tersimpan di buku ini."</div>
+      <div class="font-pixel text-[8px] text-[#6B8BA4] mt-1">PUKUL ${sn.time} • ${state.config.pkkmbTitle}</div>
+    </div>
+  `, { badge: isFirst ? "★ JEPRETAN PERTAMA!" : "HASIL KAMERA PUBDOK", title: `Polaroid #${idx+1}`, subtitle: "Otomatis berkembang!" });
+}
+
+/* ============================================================================
+   SPREAD 2 — LEVEL 1: 5 MOVIES MARATHON, LEGO DUO & KOPI JANJIW
+   ============================================================================ */
+function renderSpread2(spread) {
+  const mv = state.config.movies.find(m => m.id === state.activeMovieId) || state.config.movies[0];
+  spread.innerHTML = `
+    <div class="col-span-full relative overflow-hidden rounded-[10px] min-h-[610px]" style="background:linear-gradient(180deg,#161C30 0%,#1E2640 58%,#3B1A20 100%);">
+      <canvas id="projectorCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+      <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-[#2A1318] border-b-4 border-[#F6CE68]">
+        <span class="font-pixel text-[9px] sm:text-[10px] text-[#F6CE68]">LVL 1 • NOW SHOWING: ${mv.title.toUpperCase()}</span>
+        <button onclick="openBonusRollPopup()" class="stud-btn bg-[#F6CE68] text-[#3D2E28] px-2.5 py-1 rounded-lg font-pixel text-[8px] min-h-[34px]">🎞 BONUS ROLL</button>
+      </div>
+
+      <!-- 5 Collectible Movie Poster Tabs -->
+      <div class="relative z-20 flex items-center justify-center gap-2 overflow-x-auto nice-scroll px-3 pt-2.5">
+        ${state.config.movies.map(m => `
+          <button onclick="state.activeMovieId='${m.id}';playSfx('pop');renderSpread();" class="shrink-0 flex flex-col items-center p-1 rounded-xl border-2 transition ${m.id===mv.id?'border-[#F6CE68] bg-white/20 scale-105':'border-transparent bg-black/25 opacity-80 hover:opacity-100'}">
+            <div class="rounded overflow-hidden border border-[#3D2E28]">${svgMoviePoster(m.id, false)}</div>
+            <span class="font-pixel text-[6.5px] text-[#FBF3DF] mt-0.5 max-w-[58px] truncate">${m.title}</span>
+          </button>
+        `).join("")}
+      </div>
+
+      <!-- Main Movie Screen -->
+      <div id="movieScreen" onclick="fireWebShoot(event)" class="relative z-10 mx-4 sm:mx-10 mt-2.5 h-44 sm:h-48 rounded-2xl border-4 overflow-hidden cursor-crosshair shadow-2xl ${mv.id==='insidious'?'spooky-flicker':''}" style="border-color:#F6CE68;">
+        <div class="absolute inset-0">${svgMoviePoster(mv.id, true)}</div>
+        <svg id="webLinesLayer" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+        <button onclick="event.stopPropagation();openMovieZoomPopup();" class="absolute top-2 right-2 z-30 stud-btn bg-[#FBF3DF] text-[#3D2E28] px-2 py-1 rounded-lg font-pixel text-[7px]">ZOOM TIKET</button>
+
+        <div class="curtain-panel ${state.curtainOpen?'curtain-open-l':''} absolute top-0 bottom-0 left-0 w-[52%] z-20" style="background:repeating-linear-gradient(90deg,#8F2222 0,#B83232 18px,#7A1B1B 34px);border-right:4px solid #F6CE68;"></div>
+        <div class="curtain-panel ${state.curtainOpen?'curtain-open-r':''} absolute top-0 bottom-0 right-0 w-[52%] z-20" style="background:repeating-linear-gradient(90deg,#7A1B1B 0,#B83232 18px,#8F2222 34px);border-left:4px solid #F6CE68;"></div>
+        ${!state.curtainOpen?`<div class="absolute inset-0 z-30 flex items-center justify-center"><button onclick="event.stopPropagation();state.curtainOpen=true;playSfx('chime');renderSpread();" class="stud-btn bg-[#F6CE68] text-[#3D2E28] px-5 py-3 rounded-2xl font-pixel text-xs">▶ PRESS START</button></div>`:""}
+      </div>
+
+      <!-- Draggable LEGO Duo on Velvet Seats -->
+      <div class="relative z-10 mt-4 px-4 sm:px-10 pb-24">
+        <div class="grid grid-cols-4 gap-2 max-w-[560px] mx-auto opacity-85">${[1,2,3,4].map(()=>`<div class="h-12 rounded-t-2xl bg-[#7D2228] border-2 border-[#4A1216]"></div>`).join("")}</div>
+        <div class="max-w-[560px] mx-auto flex items-end justify-center gap-6 sm:gap-16 -mt-24 relative z-20">
+          <div id="legoC2" class="drag-item relative flex flex-col items-center popup-layer">
+            <div class="puppet-hand">${svgPaperHand()}</div>
+            <div class="bg-[#FBF3DF] border-2 border-[#3D2E28] rounded-2xl px-2.5 py-1 mb-1 max-w-[165px] text-center shadow"><span class="font-hand text-base font-bold text-[#3D2E28]">"${mv.reactionC}"</span></div>
+            <div class="sticker">${getLegoCewekSvg({ size: 124 })}</div>
+          </div>
+          <div id="legoM2" class="drag-item relative flex flex-col items-center popup-layer">
+            <div class="puppet-hand">${svgPaperHand()}</div>
+            <div class="bg-[#F6CE68] border-2 border-[#3D2E28] rounded-2xl px-2.5 py-1 mb-1 max-w-[165px] text-center shadow"><span class="font-hand text-base font-bold text-[#3D2E28]">"${mv.reactionM}"</span></div>
+            <div class="sticker">${getLegoCowokSvg({ size: 124 })}</div>
+          </div>
+        </div>
+
+        <!-- Hidden Kopi Janji Jiwa (2 Cups Duo) Easter Egg -->
+        <button onclick="openJanjiwPopup()" class="absolute left-2 sm:left-6 bottom-2 z-30 flex flex-col items-center pulse-glow hover:scale-105 transition-transform" aria-label="Buka Scrapbook Kopi Janji Jiwa">
+          ${renderJanjiJiwaDuoSVG(88, false)}
+          <span class="font-pixel text-[6.5px] bg-[#F6CE68] text-[#3D2E28] px-1.5 py-0.5 rounded border border-[#3D2E28] -mt-2 shadow">JANJI JIWA</span>
+        </button>
+
+        <!-- Tearable Ticket Stub -->
+        <div class="absolute right-3 sm:right-8 bottom-3 z-30 flex items-stretch">
+          <div class="bg-[#FBF3DF] border-2 border-r-0 border-[#3D2E28] rounded-l-xl px-3 py-1.5 shadow-xl"><div class="font-pixel text-[7px] text-[#B83232] truncate max-w-[120px]">${mv.title}</div><div class="font-hand text-sm font-bold text-[#3D2E28]">${mv.seat}</div></div>
+          <div id="ticketStubDrag" onclick="ripCinemaTicket()" class="drag-item bg-[#F6CE68] border-2 border-l-2 border-dashed border-[#3D2E28] rounded-r-xl px-2.5 py-1.5 flex flex-col justify-center items-center shadow-xl"><span class="font-pixel text-[8px]">SOBEK</span><span class="font-pixel text-[7px] text-[#B83232]">→17.11</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+  setTimeout(() => { initProjectorCanvas(); initSpread2Draggables(); }, 40);
+}
+function initProjectorCanvas() {
+  const c = document.getElementById("projectorCanvas"); if (!c || state.liteMotion) return;
+  const r = c.getBoundingClientRect(); c.width = r.width || 900; c.height = r.height || 580;
+  const ctx = c.getContext("2d");
+  const dust = Array.from({ length: 24 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: Math.random() * 2 + 0.8, vy: -0.25 - Math.random() * 0.3 }));
+  function loop() {
+    if (state.spread !== 2 || !document.getElementById("projectorCanvas")) return;
+    ctx.clearRect(0, 0, c.width, c.height);
+    dust.forEach(d => { d.y += d.vy; if (d.y < 0) d.y = c.height; ctx.fillStyle = "rgba(255,240,190,0.48)"; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill(); });
+    activeRafs.push(requestAnimationFrame(loop));
+  }
+  loop();
+}
+function initSpread2Draggables() {
+  if (!window.gsap || !window.Draggable || state.spread !== 2) return;
+  try {
+    gsap.registerPlugin(Draggable);
+    ["#legoC2","#legoM2"].forEach(s => Draggable.create(s, { type:"x,y", bounds:".book-spread", onPress(){ this.target.classList.add("is-dragging"); }, onRelease(){ this.target.classList.remove("is-dragging"); playSfx("legoClick"); } }));
+    Draggable.create("#ticketStubDrag", { type:"x", bounds:{minX:0,maxX:80}, onRelease(){ if(this.x>34) ripCinemaTicket(); else gsap.to(this.target,{x:0,duration:.25}); } });
+  } catch(e){}
+}
+function fireWebShoot(e) {
+  if (!state.curtainOpen || state.activeMovieId !== "spiderman") return;
+  const svg = document.getElementById("webLinesLayer"); if (!svg) return;
+  const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, ox = x < r.width / 2 ? 0 : r.width;
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  line.setAttribute("x1", ox); line.setAttribute("y1", 0); line.setAttribute("x2", x); line.setAttribute("y2", y);
+  line.setAttribute("stroke", "#FFF"); line.setAttribute("stroke-width", "2.2"); svg.appendChild(line); playSfx("thwip");
+  if (window.gsap) { const len = Math.hypot(x-ox,y); line.style.strokeDasharray = len; line.style.strokeDashoffset = len; gsap.to(line,{strokeDashoffset:0,duration:.2}); gsap.to(line,{opacity:0,delay:1.4,duration:.4,onComplete:()=>line.remove()}); }
+}
+function ripCinemaTicket() { state.ticketRipped = true; playSfx("rip"); setTimeout(() => goToSpread(3), 240); }
+function openMovieZoomPopup() {
+  const mv = state.config.movies.find(m => m.id === state.activeMovieId) || state.config.movies[0];
+  openFocusPopup(`<div class="space-y-3"><div class="h-44 rounded-xl overflow-hidden border-2 border-[#3D2E28]">${svgMoviePoster(mv.id,true)}</div><div class="bg-white border-2 border-dashed border-[#3D2E28] rounded-xl p-3 text-center"><div class="font-pixel text-[9px] text-[#B83232]">${mv.date} • ${mv.seat}</div><p class="font-hand text-2xl font-bold mt-1">"${mv.reactionC}"</p></div></div>`, { badge: mv.badge, title: mv.title, subtitle: "Koleksi Tiket Bioskop 2026" });
+}
+function openJanjiwPopup() {
+  unlockStamp("s2", "Partner Ngopi!", "☕");
+  const janjiwPhoto = state.config.spread2?.janjiwPhoto;
+  const img = janjiwPhoto
+    ? `<img src="${janjiwPhoto}" alt="Scrapbook Kopi Janji Jiwa" class="w-full h-auto rounded-xl border-2 border-[#3D2E28]" />`
+    : `<div class="relative bg-[#EFE0C2] border-2 border-[#3D2E28] rounded-xl p-4 text-center shadow-inner">
+        <div class="washi w-24 h-5 absolute -top-2 left-6 -rotate-3"></div>
+        <div class="washi w-20 h-5 absolute -top-2 right-6 rotate-3"></div>
+        <div class="inline-block" onclick="triggerJanjiCheers(this)" title="Klik untuk Cheers!">${renderJanjiJiwaDuoSVG(215, true)}</div>
+        <div class="font-pixel text-[7.5px] text-[#8C593B] mt-1">KLIK 2 CUP BUAT CHEERS! 🥂</div>
+        <div class="font-hand text-2xl font-bold mt-1 text-[#3D2E28]">Partner Ngopi Terbaik 2026!</div>
+      </div>`;
+  openFocusPopup(`${img}<div class="mt-3 bg-white border-2 border-dashed border-[#3D2E28] rounded-xl p-3 font-pixel text-[9px] space-y-1.5"><div class="text-center text-[#3D2E28] border-b border-dashed border-[#3D2E28] pb-1">STRUK KOPI JANJI JIWA • 2 CUP</div><div class="flex justify-between"><span>Cup #1 • ${state.config.janjiwMenu1}</span><span>♥</span></div><div class="flex justify-between"><span>Cup #2 • ${state.config.janjiwMenu2}</span><span>♥</span></div><div class="text-[#B83232] font-sans text-xs font-bold pt-1 border-t border-dashed border-[#3D2E28]">${state.config.janjiwNote}</div></div>`, { badge: "★ EASTER EGG • 2/7", title: "Scrapbook Kopi Janji Jiwa", subtitle: "Nemenin sampai kredit akhir!" });
+}
+function openBonusRollPopup() {
+  try {
+    const bonusPhotos = state.config?.spread2?.bonusPhotos || [];
+    const polaroids = state.config?.polaroids || [];
+    openFocusPopup(
+      `<div class="grid grid-cols-3 gap-2 mb-3">${polaroids.map((p, idx) => `<div class="flip-wrap h-32" onclick="this.classList.toggle('flipped');playSfx('pop');"><div class="flip-inner"><div class="flip-face bg-white p-1 border-2 border-[#3D2E28] rounded shadow text-center"><div class="h-16 bg-[#DCE8F2] overflow-hidden flex items-center justify-center text-2xl">${bonusPhotos[idx] ? `<img src="${bonusPhotos[idx]}" alt="${p.place}" class="w-full h-full object-cover"/>` : p.icon}</div><div class="font-hand text-sm font-bold mt-1">${p.place}</div></div><div class="flip-face flip-back bg-[#FBF3DF] p-1.5 border-2 border-[#3D2E28] rounded text-center flex items-center"><span class="font-hand text-xs font-bold">${p.story}</span></div></div></div>`).join("")}</div><div class="relative bg-[#FFF9E6] border-2 border-[#3D2E28] rounded-xl p-3 cursor-pointer" onclick="this.querySelector('.washi').classList.toggle('tape-peeled');playSfx('rip');"><div class="washi w-24 h-5 absolute -top-2 left-3 transition-all font-pixel text-[7px] flex items-center justify-center">KELUPAS!</div><div class="font-hand text-lg font-bold pl-2">"Rahasia: aku selalu senyum tiap lihat notif dari kamu ♥"</div></div>`,
+      { badge: "🎞 BONUS ROLL 2026", title: "Polaroid & Selotip Rahasia", subtitle: "Klik foto untuk balik!" }
+    );
+  } catch (err) {
+    console.error("Failed to open Bonus Roll popup:", err);
+    showToast("Gagal membuka Bonus Roll Polaroid.", "#E85D52");
+  }
+}
+
+/* ============================================================================
+   SPREAD 3 — 17.11.2026: KEBUN TEH & BUKET BIRU (EDELWEISS + BABY'S BREATH)
+   ============================================================================ */
+function renderTeaPolaroidPlaceholderSVG() {
+  return `<svg viewBox="0 0 220 175" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="tpSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#BFD9E8"/>
+        <stop offset="55%" stop-color="#E5F1F2"/>
+        <stop offset="100%" stop-color="#F7F1DF"/>
+      </linearGradient>
+      <linearGradient id="tpSun" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FFF4C2" stop-opacity="0.72"/>
+        <stop offset="100%" stop-color="#FFF4C2" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect width="220" height="175" fill="url(#tpSky)"/>
+    <!-- Soft Sunbeams -->
+    <polygon points="155,0 198,0 135,175 65,175" fill="url(#tpSun)"/>
+    <circle cx="170" cy="34" r="18" fill="#FFF7D6" opacity="0.9"/>
+    <!-- Misty Hills -->
+    <path d="M0 98 Q55 68 118 96 T220 82 L220 175 L0 175 Z" fill="#A9C2A0" opacity="0.75"/>
+    <path d="M0 118 Q65 92 135 122 T220 106 L220 175 L0 175 Z" fill="#77986C" opacity="0.88"/>
+    <path d="M0 142 Q75 118 148 144 T220 132 L220 175 L0 175 Z" fill="#4D6E48"/>
+    <!-- Translucent Mist Ribbon -->
+    <path d="M0 110 Q60 102 120 112 T220 104 L220 120 Q160 128 100 118 T0 124 Z" fill="#FFFFFF" opacity="0.42"/>
+    <!-- Couple Silhouette Holding Blue Edelweiss Bouquet -->
+    <g transform="translate(80,68)">
+      <!-- Cewek -->
+      <path d="M16 26 C10 26 6 32 6 42 L6 88 L26 88 L26 42 C26 32 22 26 16 26 Z" fill="#2A3446"/>
+      <circle cx="16" cy="18" r="9.5" fill="#2A3446"/>
+      <!-- Cowok -->
+      <path d="M44 22 C36 22 32 29 32 40 L32 88 L56 88 L56 40 C56 29 52 22 44 22 Z" fill="#32465E"/>
+      <circle cx="44" cy="14" r="9.5" fill="#263140"/>
+      <!-- Tiny Blue Bouquet Between Them -->
+      <g transform="translate(22,48)">
+        <polygon points="8,24 0,6 16,6" fill="#5C7F9E" stroke="#FBF3DF" stroke-width="1"/>
+        <circle cx="4" cy="5" r="3" fill="#FFF"/>
+        <circle cx="12" cy="5" r="3" fill="#FFF"/>
+        <circle cx="8" cy="2" r="3.4" fill="#FFF"/>
+        <circle cx="8" cy="2" r="1.4" fill="#E8C563"/>
+      </g>
+    </g>
+  </svg>`;
+}
+
+function getFlowerTagData() {
+  const s3 = state.config.spread3 || window.DEFAULT_CONFIG.spread3;
+  return {
+    photo: s3.tagPhoto || "",
+    caption: s3.tagCaption || "17.11.2026 · Kebun Teh",
+    message: s3.tagMessage || state.config.bouquetNote || window.DEFAULT_CONFIG.spread3.tagMessage
+  };
+}
+
+function renderHangingFlowerTagHtml() {
+  const { photo, caption } = getFlowerTagData();
+  const imgInner = photo
+    ? `<img src="${photo}" alt="Polaroid Kebun Teh" class="w-full h-full object-cover block" />`
+    : renderTeaPolaroidPlaceholderSVG();
+  return `
+    <button type="button" onclick="openFlowerTagPopup()" class="group absolute -bottom-2 -right-3 sm:-right-8 z-30 origin-top rotate-[6deg] hover:rotate-[2deg] hover:scale-105 transition-transform focus:outline-none" aria-label="Buka Polaroid Tag Bunga">
+      <!-- Twine String -->
+      <svg viewBox="0 0 40 24" class="w-10 h-6 mx-auto -mb-2 pointer-events-none">
+        <path d="M20 0 Q10 12 20 22" stroke="#9C7A52" stroke-width="2" fill="none" stroke-dasharray="3 2"/>
+      </svg>
+      <!-- Kraft & Cream Hanging Tag Card -->
+      <div class="relative w-[108px] bg-[#F2E4C9] border-2 border-[#3D2E28] rounded-xl p-1.5 pt-2.5 shadow-xl">
+        <div class="w-3 h-3 rounded-full bg-[#3D2E28] border border-[#FBF3DF] mx-auto -mt-1.5 mb-1"></div>
+        <div class="absolute top-3 left-1/2 -translate-x-1/2 w-10 h-2.5 rounded-sm bg-[#87B8D4]/85 border-x border-dashed border-white/70 -rotate-3 z-20"></div>
+        <svg viewBox="0 0 20 34" class="w-3.5 h-6 absolute top-1 right-1 z-20 pointer-events-none drop-shadow">
+          <path d="M14 8 L14 24 C14 28.5 6 28.5 6 24 L6 6 C6 2.5 12 2.5 12 6 L12 21 C12 23 8 23 8 21 L8 9" fill="none" stroke="#D4A437" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <div class="relative bg-white p-1 pb-3 border border-[#3D2E28]/80 rounded-sm shadow-sm">
+          <div class="relative w-full h-[64px] rounded-[2px] overflow-hidden bg-[#DCEAF0] border border-[#3D2E28]/20">
+            ${imgInner}
+          </div>
+          <div class="font-hand text-[10px] font-bold text-[#3D2E28] leading-tight mt-1 truncate">${caption}</div>
+        </div>
+        <span class="absolute -bottom-2 -left-2 font-pixel text-[5.5px] px-1.5 py-0.5 rounded bg-[#E85D52] text-[#FBF3DF] border border-[#3D2E28] -rotate-12 shadow">OFFICIAL</span>
+      </div>
+    </button>`;
+}
+
+function renderSpread3(spread) {
+  const wrap = state.bouquetWrap;
+  spread.innerHTML = `
+    <div class="col-span-full relative overflow-hidden rounded-[10px] min-h-[610px]" style="background:linear-gradient(180deg,#DCEAF0 0%,#EEF2EC 45%,#F6F2E4 100%);">
+      <svg viewBox="0 0 1200 280" class="absolute bottom-0 left-0 w-full h-64 pointer-events-none px-slow" preserveAspectRatio="none">
+        <path d="M0 120 Q280 55 580 130 T1200 95 L1200 280 L0 280 Z" fill="#9BB58E" opacity="0.72"/>
+        <path d="M0 165 Q340 105 700 175 T1200 135 L1200 280 L0 280 Z" fill="#6D8C62" opacity="0.82"/>
+        <path d="M0 215 Q380 160 760 220 T1200 185 L1200 280 L0 280 Z" fill="#486643" opacity="0.9"/>
+        <g transform="translate(80,126)"><rect x="22" y="20" width="6" height="44" fill="#5C3D26"/><rect width="54" height="24" rx="4" fill="#FBF3DF" stroke="#5C3D26" stroke-width="2.5"/><text x="27" y="16" text-anchor="middle" font-family="Silkscreen" font-size="9" fill="#3D2E28">17.11</text></g>
+      </svg>
+      <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-5 pt-4 popup-layer">
+        <div><span class="font-pixel text-[9px] px-2.5 py-1 rounded-lg bg-[#486643] text-[#FBF3DF] border-2 border-[#3D2E28]">LVL 2 • ${state.config.jadianShort} • KEBUN TEH</span><h2 class="font-hand text-2xl sm:text-3xl font-bold text-[#3D2E28] mt-1">Buket Biru Pertama dari Kamu</h2></div>
+        <button onclick="autoArrangeBouquet()" class="stud-btn bg-[#F6CE68] text-[#3D2E28] px-3 py-1.5 rounded-xl font-pixel text-[8px]">✨ SUSUN CEPAT</button>
+      </div>
+      <div class="relative z-20 grid grid-cols-1 md:grid-cols-12 gap-4 px-5 pb-5 mt-3 items-center">
+        <div class="md:col-span-5 bg-[#FAF6EE]/95 border-2 border-[#3D2E28] rounded-2xl p-3.5 shadow-xl popup-layer">
+          <div class="grid grid-cols-3 gap-2">
+            ${[["edel-big","Edelweiss"],["edel-triple","Cabang 3"],["edel-bud","Kuncup"],["baby-spray","Baby Breath"],["baby-mini","Mini"],["edel-ribbon","★ Pita 17.11"]].map(([t,l])=>`<button onclick="addFlower('${t}')" class="bg-white hover:bg-[#EDF4FA] border-2 ${t==='edel-ribbon'?'border-dashed border-[#E8C563]':'border-[#C9D9E6]'} rounded-xl p-1.5 flex flex-col items-center"><div class="w-10 h-14">${svgStem(t)}</div><span class="font-pixel text-[6px] mt-1">${l}</span></button>`).join("")}
+          </div>
+          <div class="mt-3 pt-2 border-t border-dashed border-[#C9D9E6] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-pixel text-[8px]">WRAP:</span>
+              <div class="flex gap-1.5">${["#5C7F9E","#3C5675","#A3C4DC"].map(c=>`<button onclick="state.bouquetWrap='${c}';playSfx('pop');saveState();renderSpread();" class="w-7 h-7 rounded-full border-2 border-[#3D2E28] ${wrap===c?'ring-2 ring-[#F6CE68] scale-110':''}" style="background:${c}"></button>`).join("")}</div>
+            </div>
+            <button onclick="openFlowerTagPopup()" class="stud-btn bg-[#FBF3DF] text-[#3D2E28] px-2.5 py-1 rounded-lg font-pixel text-[7.5px]">📷 FOTO TAG</button>
+          </div>
+        </div>
+        <div class="md:col-span-7 flex flex-col items-center popup-layer">
+          <div id="bouquetCapture" class="relative w-[300px] sm:w-[340px] h-[340px]">
+            <svg viewBox="0 0 320 340" class="absolute inset-0 w-full h-full pointer-events-none" style="z-index:1"><polygon points="160,312 48,120 120,62 160,82 200,62 272,120" fill="${wrap}" stroke="#23374E" stroke-width="3" stroke-linejoin="round"/></svg>
+            <div class="absolute inset-0" style="z-index:6">${state.bouquetItems.map(it=>`<div data-stem-id="${it.id}" class="drag-item bq-stem absolute ${it.type.startsWith('baby')?'breeze-sway':''}" style="left:${it.x}%;top:${it.y}%;width:88px;height:140px;transform:translate(-50%,-50%) rotate(${it.rot}deg) scale(${it.scale});z-index:${it.z};">${svgStem(it.type)}</div>`).join("")}</div>
+            <svg viewBox="0 0 320 340" class="absolute inset-0 w-full h-full pointer-events-none" style="z-index:18"><path d="M160,318 L66,184 L160,214 L254,184 Z" fill="${wrap}" stroke="#23374E" stroke-width="3" stroke-linejoin="round"/>${state.bouquetTied?`<g transform="translate(160,256)"><path d="M0,0 C-28,-22 -42,8 -10,10 Z M0,0 C28,-22 42,8 10,10 Z" fill="#1E3156" stroke="#FFF" stroke-width="1.5"/><circle cx="0" cy="4" r="7" fill="#2A4478" stroke="#FFF" stroke-width="1.5"/></g>`:""}</svg>
+            ${state.bouquetTied ? renderHangingFlowerTagHtml() : ""}
+          </div>
+          <div class="flex flex-wrap justify-center gap-2 mt-4">
+            <button onclick="tieRibbon()" class="stud-btn bg-[#3C5675] text-white px-3.5 py-2 rounded-xl font-pixel text-[9px]">${state.bouquetTied?"♥ TERIKAT":"🎀 IKAT PITA"}</button>
+            <button onclick="saveNodePNG('bouquetCapture','buket-17-11-2026.png')" class="stud-btn bg-[#7BA067] text-white px-3 py-2 rounded-xl font-pixel text-[9px]">SIMPAN PNG</button>
+            <button onclick="state.bouquetItems=[];state.bouquetTied=false;saveState();renderSpread();" class="stud-btn bg-[#FBF3DF] px-3 py-2 rounded-xl font-pixel text-[9px]">↻ ULANG</button>
+          </div>
+        </div>
+      </div>
+      ${!state.fogCleared?`<div class="absolute inset-0 z-40"><canvas id="mistCanvas" class="w-full h-full cursor-pointer touch-none"></canvas><button onclick="state.fogCleared=true;playSfx('chime');renderSpread();" class="absolute bottom-4 right-4 stud-btn bg-[#FBF3DF] px-3 py-1.5 rounded-xl font-pixel text-[9px]">Lewati Kabut →</button></div>`:""}
+    </div>
+  `;
+  if (!state.fogCleared) setTimeout(initMistCanvas, 40);
+  setTimeout(() => { if(window.gsap&&window.Draggable&&state.spread===3){ gsap.registerPlugin(Draggable); Draggable.create(".bq-stem",{type:"x,y",onRelease(){playSfx("flowerTuck");}}); } }, 60);
+}
+
+function openFlowerTagPopup() {
+  const { photo, caption, message } = getFlowerTagData();
+  const imgInner = photo
+    ? `<img src="${photo}" alt="Polaroid Kebun Teh" class="w-full h-full object-cover block" />`
+    : `<div class="w-full h-full">${renderTeaPolaroidPlaceholderSVG()}</div>`;
+
+  // Strictly view-only in Recipient Mode (ZERO upload inputs, ZERO edit fields, ZERO reset buttons!)
+  openFocusPopup(`
+    <div class="flex flex-col items-center">
+      <div id="flowerTagExportCard" class="relative w-[290px] sm:w-[320px]">
+        <div id="flowerTagFlip" class="flip-wrap w-full h-[368px]">
+          <div class="flip-inner">
+            <!-- FRONT: Polaroid Photo + Kraft Tag -->
+            <div class="flip-face bg-[#F2E4C9] border-[3px] border-[#3D2E28] rounded-2xl p-3 pt-4 shadow-xl flex flex-col justify-between">
+              <div class="w-5 h-5 rounded-full bg-[#3D2E28] border-2 border-[#FBF3DF] mx-auto -mt-1.5 mb-2"></div>
+              <div class="absolute top-6 left-1/2 -translate-x-1/2 w-20 h-5 bg-[#87B8D4]/85 border-x-2 border-dashed border-white/80 -rotate-2 z-20 rounded-sm"></div>
+              <svg viewBox="0 0 20 34" class="w-6 h-10 absolute top-2 right-3 z-20 pointer-events-none drop-shadow">
+                <path d="M14 8 L14 24 C14 28.5 6 28.5 6 24 L6 6 C6 2.5 12 2.5 12 6 L12 21 C12 23 8 23 8 21 L8 9" fill="none" stroke="#D4A437" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+              <div class="relative bg-white p-2.5 pb-5 border-2 border-[#3D2E28] rounded-sm shadow-md">
+                <div class="relative w-full h-[215px] rounded-[2px] overflow-hidden bg-[#DCEAF0] border border-[#3D2E28]/25">
+                  ${imgInner}
+                </div>
+                <div class="font-hand text-2xl font-bold text-[#3D2E28] text-center mt-2 leading-tight">${caption}</div>
+              </div>
+              <span class="absolute -bottom-2 -left-2 font-pixel text-[8px] px-2 py-1 rounded-lg bg-[#E85D52] text-[#FBF3DF] border-2 border-[#3D2E28] -rotate-12 shadow">OFFICIAL</span>
+            </div>
+
+            <!-- BACK: Handwritten Note -->
+            <div class="flip-face flip-back bg-[#FBF3DF] border-[3px] border-[#3D2E28] rounded-2xl p-5 shadow-xl flex flex-col justify-between text-center">
+              <div class="flex items-center justify-between border-b-2 border-dashed border-[#3D2E28]/30 pb-2">
+                <span class="font-pixel text-[8px] text-[#486643]">KEBUN TEH • ${state.config.jadianShort}</span>
+                <span class="text-lg">🌿</span>
+              </div>
+              <p class="font-hand text-2xl font-bold text-[#3D2E28] leading-snug my-auto px-1">"${message}"</p>
+              <div class="font-pixel text-[7.5px] text-[#6B8BA4] pt-2 border-t-2 border-dashed border-[#3D2E28]/30">BUKET BIRU EDELWEISS & BABY'S BREATH</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-2 mt-4">
+        <button type="button" onclick="toggleFlowerTagFlip()" id="ftFlipBtn" class="stud-btn bg-[#F6CE68] text-[#3D2E28] px-3.5 py-2 rounded-xl font-pixel text-[8.5px]">🔄 BALIK TAG</button>
+        <button type="button" onclick="saveNodePNG('flowerTagExportCard','polaroid-tag-17-11-2026.png')" class="stud-btn bg-[#7BA067] text-white px-3.5 py-2 rounded-xl font-pixel text-[8.5px]">⬇ DOWNLOAD PNG</button>
+      </div>
+    </div>
+  `, { badge: "★ POLAROID TAG BUNGA", title: caption, subtitle: "Klik Balik Tag untuk membaca catatan di belakang!" });
+}
+
+function toggleFlowerTagFlip() {
+  const el = document.getElementById("flowerTagFlip"), btn = document.getElementById("ftFlipBtn");
+  if (!el) return;
+  el.classList.toggle("flipped"); playSfx("pop");
+  if (btn) btn.textContent = el.classList.contains("flipped") ? "📷 LIHAT FOTO" : "🔄 BALIK TAG";
+}
+
+function updateFlowerTagText(field, val) {
+  if (!state.config.spread3) state.config.spread3 = { ...DEFAULT_CONFIG.spread3 };
+  state.config.spread3[field] = val;
+  if (field === "tagMessage") state.config.bouquetNote = val;
+  const cap = document.getElementById("ftCaptionPreview"), msg = document.getElementById("ftMsgPreview");
+  if (field === "tagCaption" && cap) cap.textContent = val;
+  if (field === "tagMessage" && msg) msg.textContent = `"${val}"`;
+  saveState();
+  if (state.spread === 3) renderSpread();
+}
+
+function processFlowerTagImageFile(file) {
+  if (!file || !file.type.startsWith("image/")) return showToast("Pilih file gambar (JPG/PNG/WebP).", "#E85D52");
+  const r = new FileReader();
+  r.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 860, sc = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      if (!state.config.spread3) state.config.spread3 = { ...DEFAULT_CONFIG.spread3 };
+      state.config.spread3.tagPhoto = c.toDataURL("image/jpeg", 0.82);
+      saveState();
+      if (state.spread === 3) renderSpread();
+      openFlowerTagPopup();
+      showToast("✓ Foto Polaroid Tag Bunga terpasang!", "#7BA067");
+    };
+    img.src = r.result;
+  };
+  r.readAsDataURL(file);
+}
+function handleFlowerTagFile(input) { const f = input.files?.[0]; if (f) processFlowerTagImageFile(f); }
+function handleFlowerTagDrop(e) { const f = e.dataTransfer?.files?.[0]; if (f) processFlowerTagImageFile(f); }
+function resetFlowerTagPhoto() {
+  if (!state.config.spread3) state.config.spread3 = { ...DEFAULT_CONFIG.spread3 };
+  state.config.spread3.tagPhoto = "";
+  saveState();
+  if (state.spread === 3) renderSpread();
+  openFlowerTagPopup();
+  showToast("Foto kembali ke placeholder Kebun Teh.", "#F6CE68");
+}
+
+function initMistCanvas() {
+  const c = document.getElementById("mistCanvas"); if (!c) return;
+  const r = c.getBoundingClientRect(); c.width = r.width || 900; c.height = r.height || 580;
+  const ctx = c.getContext("2d"); ctx.fillStyle = "rgba(232,240,244,0.92)"; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = "#3C5675"; ctx.font = "bold 18px Silkscreen, monospace"; ctx.textAlign = "center";
+  ctx.fillText("USAP KABUT KEBUN TEH →", c.width / 2, c.height / 2);
+  let d = false, cnt = 0;
+  const w = e => { if (!d) return; const rc = c.getBoundingClientRect(); ctx.globalCompositeOperation = "destination-out"; ctx.beginPath(); ctx.arc((e.touches?e.touches[0].clientX:e.clientX)-rc.left, (e.touches?e.touches[0].clientY:e.clientY)-rc.top, 52, 0, Math.PI*2); ctx.fill(); if (++cnt>30 && !state.fogCleared){ state.fogCleared=true; playSfx("chime"); renderSpread(); } };
+  c.onpointerdown = e => { d=true; w(e); }; c.onpointermove = w; window.addEventListener("pointerup", () => d=false);
+}
+function addFlower(type) {
+  state.bouquetItems.push({ id:"st_"+Math.random().toString(36).slice(2,6), type, x:50+(Math.random()-.5)*30, y:41+(Math.random()-.5)*14, rot:Math.round((Math.random()-.5)*28), scale:1, z:type.startsWith("baby")?5:10 });
+  if (type === "edel-ribbon") unlockStamp("s3", "17.11 Unlocked!", "🌼"); else playSfx("flowerTuck");
+  saveState(); renderSpread();
+}
+function autoArrangeBouquet() {
+  state.bouquetItems = [
+    {id:"a1",type:"baby-spray",x:34,y:40,rot:-20,scale:1.05,z:4},{id:"a2",type:"baby-spray",x:66,y:40,rot:22,scale:1.05,z:4},
+    {id:"a3",type:"edel-triple",x:38,y:43,rot:-14,scale:1,z:9},{id:"a4",type:"edel-big",x:52,y:38,rot:2,scale:1.12,z:11},{id:"a5",type:"edel-ribbon",x:64,y:44,rot:16,scale:1,z:12}
+  ];
+  unlockStamp("s3", "17.11 Unlocked!", "🌼"); saveState(); renderSpread();
+}
+function tieRibbon() { if (state.bouquetItems.length < 3) return showToast("Tambahkan minimal 3 bunga dulu!"); state.bouquetTied = true; playSfx("chime"); saveState(); renderSpread(); }
+
+/* ============================================================================
+   SPREAD 4 — LEVEL 3: STUDIO PHOTOSTRIP BERDUA (TWIN STRIPS!)
+   ============================================================================ */
+function renderCutFrame(idx, filterCls) {
+  const ph = state.config.spread4?.photos?.[idx];
+  if (ph) return `<img src="${ph}" class="w-full h-full object-cover ${filterCls}" />`;
+  const poses = [
+    { bg: "#F4E3C1", c: { expr: "happy", prop: "" }, m: { expr: "happy", prop: "" } },
+    { bg: "#DCEAF0", c: { expr: "wink", prop: "peace" }, m: { expr: "wink", prop: "peace" } },
+    { bg: "#E6F0DD", c: { expr: "happy", prop: "flower" }, m: { expr: "happy", prop: "coffee" } },
+    { bg: "#F9DCE0", c: { expr: "happy", prop: "" }, m: { expr: "wink", prop: "" } }
+  ];
+  const p = poses[idx % 4];
+  return `<div class="w-full h-full flex items-end justify-center gap-0.5 pt-1 ${filterCls}" style="background:${p.bg}">
+    ${getLegoCewekSvg({ size: 48, dieCut: false, expr: p.c.expr, prop: p.c.prop })}
+    ${getLegoCowokSvg({ size: 48, dieCut: false, expr: p.m.expr, prop: p.m.prop })}
+  </div>`;
+}
+function buildStripHtml(label, cls = "", id = "") {
+  const fc = `ps-filter-${state.studioFilter}`;
+  return `<div ${id ? `id="${id}"` : ""} class="${cls} w-[132px] p-2 rounded-lg border-2 border-[#3D2E28] shadow-xl select-none" style="background:${state.studioFrame}">
+    <div class="font-pixel text-[7px] text-[#FBF3DF] text-center mb-1 opacity-90">${label}</div>
+    <div class="space-y-1.5">
+      ${[0,1,2,3].map(i => `<div class="h-[68px] rounded overflow-hidden border border-[#3D2E28]/60 bg-white">${renderCutFrame(i, fc)}</div>`).join("")}
+    </div>
+    <div class="font-pixel text-[6px] text-[#FBF3DF] text-center mt-1.5 truncate">${state.config.studioCaption}</div>
+  </div>`;
+}
+function renderSpread4(spread) {
+  spread.innerHTML = `
+    <!-- LEFT: SELF-PHOTO BOOTH INTERIOR -->
+    <div class="page-pane page-left flex flex-col justify-between gap-2.5" style="background:linear-gradient(160deg,#4A242B 0%,#2E171B 100%); color:#FBF3DF;">
+      <div class="flex items-center justify-between popup-layer">
+        <span class="font-pixel text-[9px] px-2.5 py-1 rounded-lg bg-[#F6CE68] text-[#3D2E28] border-2 border-[#3D2E28]">LVL 3 • PHOTO BOOTH</span>
+        <button onclick="tryWebcam()" class="stud-btn bg-[#6B8BA4] text-white px-2.5 py-1 rounded-lg font-pixel text-[7.5px]">📷 WEBCAM</button>
+      </div>
+
+      <!-- Camera Lens & Ring Light Preview -->
+      <div class="relative rounded-2xl border-4 border-[#F6CE68] bg-[#1F1215] p-3 text-center popup-layer">
+        <div class="grid grid-cols-2 gap-1.5 max-w-[240px] mx-auto">
+          ${[0,1,2,3].map(i => `<div class="h-24 rounded-lg overflow-hidden border-2 border-white/80">${renderCutFrame(i, 'ps-filter-'+state.studioFilter)}</div>`).join("")}
+        </div>
+        ${state.studioCountdown ? `<div class="absolute inset-0 bg-black/75 rounded-xl flex items-center justify-center font-pixel text-5xl text-[#F6CE68] z-30">${state.studioCountdown}</div>` : ""}
+      </div>
+
+      <!-- Studio Customization Controls -->
+      <div class="bg-[#FBF3DF] text-[#3D2E28] border-2 border-[#3D2E28] rounded-2xl p-3 space-y-2 popup-layer">
+        <div class="flex items-center justify-between"><span class="font-pixel text-[8px]">BINGKAI:</span>
+          <div class="flex gap-1.5">${[["#3C5675","Denim"],["#E8C563","Butter"],["#B83232","Cherry"],["#6D8C62","Sage"]].map(([c])=>`<button onclick="state.studioFrame='${c}';playSfx('pop');renderSpread();" class="w-6 h-6 rounded-full border-2 border-[#3D2E28] ${state.studioFrame===c?'ring-2 ring-[#E85D52] scale-110':''}" style="background:${c}"></button>`).join("")}</div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-1"><span class="font-pixel text-[8px]">FILTER:</span>
+          <div class="flex gap-1">${[["original","Ori"],["warm","Warm"],["bw","B&W"],["pastel","Pastel"]].map(([k,l])=>`<button onclick="state.studioFilter='${k}';playSfx('pop');renderSpread();" class="px-2 py-1 rounded border border-[#3D2E28] font-pixel text-[7px] ${state.studioFilter===k?'bg-[#3D2E28] text-[#F6CE68]':'bg-white'}">${l}</button>`).join("")}</div>
+        </div>
+        <button onclick="startPhotostripPrint()" class="w-full stud-btn bg-[#E85D52] text-[#FBF3DF] py-2.5 rounded-xl font-pixel text-[10px] mt-1">📸 CETAK 2 STRIP!</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: DISPENSER MACHINE + 2 DRAGGABLE TWIN STRIPS -->
+    <div class="page-pane page-right flex flex-col justify-between gap-2.5" style="background:linear-gradient(160deg,#D8EAE4 0%,#BBD4CC 100%);">
+      <div class="flex items-center justify-between popup-layer">
+        <span class="font-pixel text-[9px] px-2 py-1 rounded-lg bg-[#2B303A] text-[#F6CE68] border-2 border-[#3D2E28]">HASIL: 2 PHOTOSTRIP</span>
+        <button onclick="openTwinStripPopup()" class="stud-btn bg-[#F6CE68] text-[#3D2E28] px-2.5 py-1 rounded-lg font-pixel text-[8px]">ZOOM & PNG</button>
+      </div>
+
+      <!-- Dispenser Slot Tray -->
+      <div class="relative flex-1 min-h-[385px] rounded-2xl border-4 border-[#3D2E28] bg-[#EEF5F2] p-3 flex flex-col items-center justify-center overflow-hidden shadow-inner">
+        <div class="w-full max-w-[260px] h-5 bg-[#2B303A] rounded-full border-2 border-[#3D2E28] shadow-inner mb-3 flex items-center justify-center font-pixel text-[6.5px] text-[#F6CE68]">SLOT CETAK • AMBIL 2 STRIP</div>
+        ${state.studioPrinted ? `
+          <div id="twinStripStage" class="flex items-start justify-center gap-3 sm:gap-5 relative z-10">
+            <div style="--rot:-3deg" class="strip-print-anim drag-item cursor-grab" id="stripLeft">${buildStripHtml("FOR YOU", "", "")}</div>
+            <div style="--rot:3deg" class="strip-print-anim drag-item cursor-grab" id="stripRight">${buildStripHtml("FOR ME", "", "")}</div>
+          </div>
+        ` : `<div class="text-center font-hand text-2xl font-bold text-[#4B6B62] px-4">Tekan tombol merah <strong>📸 CETAK 2 STRIP!</strong> di sebelah kiri ya!</div>`}
+      </div>
+
+      <!-- Mini Cute Sticker Sheet -->
+      <div class="bg-[#FBF3DF] border-2 border-[#3D2E28] rounded-xl px-3 py-1.5 flex items-center justify-between popup-layer">
+        <span class="font-pixel text-[7.5px] text-[#3D2E28]">STIKER:</span>
+        <div class="flex gap-2 text-lg">
+          ${["♥","✨","👓","🌼","☕","🎀"].map(ic => `<span class="drag-item mini-sticker cursor-grab">${ic}</span>`).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+  setTimeout(() => {
+    if (window.gsap && window.Draggable && state.spread === 4) {
+      gsap.registerPlugin(Draggable);
+      if (state.studioPrinted) Draggable.create(["#stripLeft","#stripRight"], { type:"x,y", bounds:".page-right", onPress(){ playSfx("paper"); } });
+      Draggable.create(".mini-sticker", { type:"x,y", bounds:".book-spread", onRelease(){ playSfx("pop"); } });
+    }
+  }, 50);
+}
+function startPhotostripPrint() {
+  if (state.studioCountdown) return;
+  let seq = ["3", "2", "1", "CLICK!"];
+  let i = 0;
+  const step = () => {
+    state.studioCountdown = seq[i];
+    playSfx(seq[i] === "CLICK!" ? "shutter" : "beep");
+    if (seq[i] === "CLICK!") {
+      const fl = document.getElementById("camFlash"); fl.classList.remove("flash"); void fl.offsetWidth; fl.classList.add("flash");
+    }
+    renderSpread();
+    if (++i < seq.length) setTimeout(step, 520);
+    else {
+      setTimeout(() => {
+        state.studioCountdown = null;
+        state.studioPrinted = true;
+        playSfx("printWhir");
+        unlockStamp("s4", "Photo Booth Duo!", "📸");
+        saveState(); renderSpread();
+      }, 380);
+    }
+  };
+  step();
+}
+function tryWebcam() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    return showToast("Webcam nggak tersedia di browser ini. Pakai mode LEGO/Upload foto ya!", "#E85D52");
+  }
+  navigator.mediaDevices.getUserMedia({ video: true })
+    .then(stream => { stream.getTracks().forEach(t => t.stop()); showToast("✓ Webcam siap! Gunakan upload foto untuk hasil paling tajam.", "#7BA067"); })
+    .catch(() => showToast("Izin kamera ditolak — tetap lucu pakai pose LEGO kok!", "#F6CE68"));
+}
+function openTwinStripPopup() {
+  openFocusPopup(`
+    <div class="text-center space-y-3">
+      <div id="twinExportNode" class="inline-flex items-center justify-center gap-4 p-4 rounded-2xl bg-[#EEF5F2] border-2 border-[#3D2E28]">
+        <div class="-rotate-3">${buildStripHtml("FOR YOU")}</div>
+        <div class="rotate-3">${buildStripHtml("FOR ME")}</div>
+      </div>
+      <p class="font-hand text-2xl font-bold text-[#3D2E28]">"Satu untuk aku, satu untuk kamu!"</p>
+      <button onclick="saveNodePNG('twinExportNode','photostrip-kita-2026.png')" class="stud-btn bg-[#7BA067] text-white px-5 py-2.5 rounded-xl font-pixel text-[10px]">💾 SIMPAN PNG (2 STRIP)</button>
+    </div>
+  `, { badge: "★ STUDIO PHOTOSTRIP", title: "2 Photostrip Kembar Kita!", subtitle: state.config.studioCaption });
+}
+
+/* ============================================================================
+   SPREADS 5, 6, 7 — CLEAN PHASE 2 MOUNT STUBS FOR ANTIGRAVITY
+   ============================================================================ */
+function renderSpread5Stub(spread) {
+  spread.innerHTML = `
+    <!-- [ANTIGRAVITY PHASE 2: SPREAD 5 MOUNT POINT] -->
+    <div id="spread-5-mount" class="col-span-full flex flex-col items-center justify-center p-8 text-center min-h-[580px]" style="background:linear-gradient(160deg,#FBF3DF 0%,#EFE2C4 100%);">
+      <span class="font-pixel text-[9px] px-3 py-1 rounded-lg bg-[#F6CE68] border-2 border-[#3D2E28] mb-3">TAHAP 2 • SIAP DIISI ANTIGRAVITY</span>
+      <div class="text-6xl mb-2">📼 🎧</div>
+      <h2 class="font-ui font-bold text-2xl text-[#3D2E28]">Mixtape Lounge: OST Hubungan Kita</h2>
+      <div class="flex flex-wrap justify-center gap-2 mt-3 font-pixel text-[8px]">
+        <span id="mixtape-rack" class="px-2.5 py-1 rounded bg-white border border-[#3D2E28]">#mixtape-rack</span>
+        <span id="cassette-deck" class="px-2.5 py-1 rounded bg-white border border-[#3D2E28]">#cassette-deck</span>
+        <span id="volume-knob" class="px-2.5 py-1 rounded bg-white border border-[#3D2E28]">#volume-knob</span>
+      </div>
+      <button disabled class="mt-4 px-4 py-2 rounded-xl border-2 border-[#3D2E28] bg-[#DCD4C0] font-pixel text-[8px] opacity-70">Stamp 5/7 • Segera hadir di Tahap 2</button>
+    </div>`;
+}
+function renderSpread6Stub(spread) {
+  spread.innerHTML = `
+    <!-- [ANTIGRAVITY PHASE 2: SPREAD 6 MOUNT POINT] -->
+    <div id="spread-6-mount" class="col-span-full flex flex-col items-center justify-center p-8 text-center min-h-[580px] text-[#FBF3DF]" style="background:#5D7E9A;">
+      <span class="font-pixel text-[9px] px-3 py-1 rounded-lg bg-[#E85D52] border-2 border-[#3D2E28] mb-3">TAHAP 2 • SIAP DIISI ANTIGRAVITY</span>
+      <div class="text-6xl mb-2">💌 🎰</div>
+      <h2 class="font-ui font-bold text-2xl">Surat, 5 Hal Tentangmu & Gacha Kupon</h2>
+      <div class="flex flex-wrap justify-center gap-2 mt-3 font-pixel text-[8px] text-[#3D2E28]">
+        <span id="letter-envelope" class="px-2.5 py-1 rounded bg-[#FBF3DF] border border-[#3D2E28]">#letter-envelope</span>
+        <span id="love-cards-deck" class="px-2.5 py-1 rounded bg-[#FBF3DF] border border-[#3D2E28]">#love-cards-deck</span>
+        <span id="gacha-machine" class="px-2.5 py-1 rounded bg-[#FBF3DF] border border-[#3D2E28]">#gacha-machine</span>
+      </div>
+      <button disabled class="mt-4 px-4 py-2 rounded-xl border-2 border-[#3D2E28] bg-[#A3B8C8] text-[#3D2E28] font-pixel text-[8px] opacity-80">Stamp 6/7 • Segera hadir di Tahap 2</button>
+    </div>`;
+}
+function renderSpread7Stub(spread) {
+  spread.innerHTML = `
+    <!-- [ANTIGRAVITY PHASE 2: SPREAD 7 MOUNT POINT] -->
+    <div id="spread-7-mount" class="col-span-full flex flex-col items-center justify-center p-8 text-center min-h-[580px] text-[#FBF3DF]" style="background:linear-gradient(180deg,#171D36 0%,#3B3463 100%);">
+      <span class="font-pixel text-[9px] px-3 py-1 rounded-lg bg-[#F6CE68] text-[#3D2E28] border-2 border-[#3D2E28] mb-3">TAHAP 2 • SIAP DIISI ANTIGRAVITY</span>
+      <div class="text-6xl mb-2">🏮 🏆</div>
+      <h2 class="font-ui font-bold text-2xl">Wishlist 2027, Lentera & Ending</h2>
+      <div class="flex flex-wrap justify-center gap-2 mt-3 font-pixel text-[8px] text-[#F6CE68]">
+        <span id="quest-board-2027" class="px-2.5 py-1 rounded bg-[#232544] border border-[#F6CE68]">#quest-board-2027</span>
+        <span id="lantern-canvas" class="px-2.5 py-1 rounded bg-[#232544] border border-[#F6CE68]">#lantern-canvas</span>
+        <span id="ending-certificate" class="px-2.5 py-1 rounded bg-[#232544] border border-[#F6CE68]">#ending-certificate</span>
+      </div>
+      <button disabled class="mt-4 px-4 py-2 rounded-xl border-2 border-[#F6CE68] bg-[#2D2A50] text-[#F6CE68] font-pixel text-[8px] opacity-80">Stamp 7/7 • Segera hadir di Tahap 2</button>
+    </div>`;
+}
+
+/* ============================================================================
+   HIDDEN CREATOR / CURATOR MODE (?edit=1, Ctrl+Shift+E, or triple-click logo)
+   ============================================================================ */
+function countFilledPhotoSlots() {
+  const c = state.config;
+  const slots = [
+    c.spread1?.snapPhoto, c.spread1?.mePhoto, c.spread1?.himPhoto,
+    ...(c.spread2?.bonusPhotos || ["","",""]), c.spread2?.scratchPhoto, c.spread2?.janjiwPhoto,
+    c.spread3?.tagPhoto,
+    ...(c.spread4?.photos || ["","","",""])
+  ];
+  return { filled: slots.filter(Boolean).length, total: slots.length };
+}
+
+function getPhotoByPath(path) {
+  const parts = path.split(".");
+  let cur = state.config;
+  for (const p of parts) cur = cur?.[p];
+  return cur || "";
+}
+function setPhotoByPath(path, val) {
+  const parts = path.split(".");
+  let cur = state.config;
+  for (let i = 0; i < parts.length - 1; i++) cur = cur[parts[i]];
+  cur[parts[parts.length - 1]] = val;
+}
+
+function openCreatorDrawer() {
+  state.creatorMode = true;
+  document.getElementById("creatorDrawerBackdrop").classList.remove("hidden");
+  renderCreatorDrawerBody();
+  playSfx("pop");
+}
+function closeCreatorDrawer() {
+  state.creatorMode = false;
+  document.getElementById("creatorDrawerBackdrop").classList.add("hidden");
+}
+function previewAsRecipient() {
+  closeCreatorDrawer();
+  renderSpread();
+  showToast("👀 Mode Preview Pacar aktif (tekan Ctrl+Shift+E untuk kembali).", "#F6CE68");
+}
+
+function renderPhotoSlotRow(label, path) {
+  const val = getPhotoByPath(path);
+  return `
+    <div class="bg-white border-2 border-[#3D2E28] rounded-xl p-2 flex items-center gap-2.5">
+      <div class="w-12 h-12 rounded-lg overflow-hidden border border-[#3D2E28] bg-[#DCE8F2] shrink-0 flex items-center justify-center text-[10px] font-pixel text-[#6B8BA4]">
+        ${val ? `<img src="${val}" class="w-full h-full object-cover" />` : "EMPTY"}
+      </div>
+      <div class="flex-1 min-w-0 space-y-1">
+        <div class="font-bold text-[11px] text-[#3D2E28] truncate">${label}</div>
+        <input type="text" placeholder="./assets/foto.jpg" value="${val.startsWith('data:') ? '' : val}" onchange="setPhotoByPath('${path}', this.value.trim()); renderCreatorDrawerBody(); renderSpread();" class="w-full text-[10px] px-1.5 py-0.5 border border-[#3D2E28]/50 rounded bg-[#FAF6EE]" />
+      </div>
+      <div class="flex flex-col gap-1 shrink-0">
+        <label class="stud-btn bg-[#6B8BA4] text-white px-2 py-1 rounded font-pixel text-[6.5px] cursor-pointer text-center">
+          UPLOAD
+          <input type="file" accept="image/*" class="hidden" onchange="compressAndSetSlot('${path}', this)" />
+        </label>
+        ${val ? `<button type="button" onclick="setPhotoByPath('${path}', ''); renderCreatorDrawerBody(); renderSpread();" class="stud-btn bg-[#E85D52] text-white px-2 py-0.5 rounded font-pixel text-[6.5px]">HAPUS</button>` : ""}
+      </div>
+    </div>`;
+}
+
+function renderCreatorDrawerBody() {
+  const { filled, total } = countFilledPhotoSlots();
+  document.getElementById("creatorSlotPill").textContent = `Foto: ${filled} / ${total} Slot`;
+  const c = state.config;
+  document.getElementById("creatorDrawerBody").innerHTML = `
+    <section class="space-y-2">
+      <div class="font-pixel text-[8.5px] text-[#E85D52]">IDENTITAS & TEKS UTAMA</div>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="text-xs font-semibold">Nama Cewek<input value="${c.cewekName}" oninput="state.config.cewekName=this.value;renderSpread();" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white"/></label>
+        <label class="text-xs font-semibold">Nama Cowok<input value="${c.cowokName}" oninput="state.config.cowokName=this.value;renderSpread();" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white"/></label>
+      </div>
+      <label class="block text-xs font-semibold">Judul Acara PKKMB<input value="${c.pkkmbTitle}" oninput="state.config.pkkmbTitle=this.value;renderSpread();" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white"/></label>
+      <label class="block text-xs font-semibold">Dialog Kacamata (Awal)<input value="${c.glassesDialogueTop}" oninput="state.config.glassesDialogueTop=this.value;renderSpread();" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white"/></label>
+      <label class="block text-xs font-semibold">Dialog Kacamata (Balasan)<input value="${c.glassesDialogueReply}" oninput="state.config.glassesDialogueReply=this.value;renderSpread();" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white"/></label>
+    </section>
+
+    <section class="space-y-2 pt-2 border-t-2 border-dashed border-[#3D2E28]/30">
+      <div class="font-pixel text-[8.5px] text-[#7BA067]">LEMBAR 1 — PUBDOK & KAMERA</div>
+      ${renderPhotoSlotRow("Polaroid Jepretan Pertama (snapPhoto)", "spread1.snapPhoto")}
+      ${renderPhotoSlotRow("Avatar ID Cewek (opsional)", "spread1.mePhoto")}
+      ${renderPhotoSlotRow("Avatar ID Cowok (opsional)", "spread1.himPhoto")}
+    </section>
+
+    <section class="space-y-2 pt-2 border-t-2 border-dashed border-[#3D2E28]/30">
+      <div class="font-pixel text-[8.5px] text-[#B83232]">LEMBAR 2 — BIOSKOP & KOPI JANJI JIWA</div>
+      ${renderPhotoSlotRow("Scrapbook Kopi Janji Jiwa (opsional)", "spread2.janjiwPhoto")}
+      ${renderPhotoSlotRow("Bonus Roll Polaroid #1", "spread2.bonusPhotos.0")}
+      ${renderPhotoSlotRow("Bonus Roll Polaroid #2", "spread2.bonusPhotos.1")}
+      ${renderPhotoSlotRow("Bonus Roll Polaroid #3", "spread2.bonusPhotos.2")}
+      ${renderPhotoSlotRow("Kartu Scratch-Off Random", "spread2.scratchPhoto")}
+      <div class="grid grid-cols-2 gap-2">
+        <label class="text-xs font-semibold">Menu Janjiw #1<input value="${c.janjiwMenu1}" oninput="state.config.janjiwMenu1=this.value;" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white"/></label>
+        <label class="text-xs font-semibold">Menu Janjiw #2<input value="${c.janjiwMenu2}" oninput="state.config.janjiwMenu2=this.value;" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white"/></label>
+      </div>
+    </section>
+
+    <section class="space-y-2 pt-2 border-t-2 border-dashed border-[#3D2E28]/30">
+      <div class="font-pixel text-[8.5px] text-[#486643]">LEMBAR 3 — POLAROID TAG BUNGA (17.11.2026)</div>
+      ${renderPhotoSlotRow("Foto Berdua Polaroid Tag Bunga", "spread3.tagPhoto")}
+      <label class="block text-xs font-semibold">Caption Polaroid<input value="${c.spread3.tagCaption}" oninput="state.config.spread3.tagCaption=this.value;renderSpread();" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white"/></label>
+      <label class="block text-xs font-semibold">Pesan Belakang Tag<textarea rows="2" oninput="state.config.spread3.tagMessage=this.value;state.config.bouquetNote=this.value;renderSpread();" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white">${c.spread3.tagMessage}</textarea></label>
+    </section>
+
+    <section class="space-y-2 pt-2 border-t-2 border-dashed border-[#3D2E28]/30">
+      <div class="font-pixel text-[8.5px] text-[#3C5675]">LEMBAR 4 — STUDIO PHOTOSTRIP</div>
+      <label class="block text-xs font-semibold">Caption Photostrip<input value="${c.studioCaption}" oninput="state.config.studioCaption=this.value;renderSpread();" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white"/></label>
+      ${renderPhotoSlotRow("Photostrip Cut #1", "spread4.photos.0")}
+      ${renderPhotoSlotRow("Photostrip Cut #2", "spread4.photos.1")}
+      ${renderPhotoSlotRow("Photostrip Cut #3", "spread4.photos.2")}
+      ${renderPhotoSlotRow("Photostrip Cut #4", "spread4.photos.3")}
+    </section>
+  `;
+}
+
+function compressAndSetSlot(path, input) {
+  const f = input.files?.[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 960, sc = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const dataUrl = c.toDataURL("image/jpeg", 0.80);
+      setPhotoByPath(path, dataUrl);
+      renderCreatorDrawerBody();
+      renderSpread();
+      showToast("✓ Foto berhasil dikompres & dipasang!", "#7BA067");
+    };
+    img.src = r.result;
+  };
+  r.readAsDataURL(f);
+}
+
+function saveCreatorDraft() {
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(state.config));
+    showToast("💾 Draf kurator tersimpan di browser!", "#6B8BA4");
+  } catch (e) {
+    showToast("Penyimpanan browser penuh — langsung Export HTML Final aja!", "#E85D52");
+  }
+}
+
+function exportFinalHtml() {
+  if (!PRISTINE_HTML) return showToast("Snapshot HTML belum siap.", "#E85D52");
+  const startMarker = "/*__DEFAULT_CONFIG_START__*/";
+  const endMarker = "/*__DEFAULT_CONFIG_END__*/";
+  const startIdx = PRISTINE_HTML.indexOf(startMarker);
+  const endIdx = PRISTINE_HTML.indexOf(endMarker);
+  if (startIdx === -1 || endIdx === -1) return showToast("Marker DEFAULT_CONFIG tidak ditemukan.", "#E85D52");
+  const safeJson = JSON.stringify(state.config, null, 2).replace(/</g, "\\u003c");
+  const finalHtml = PRISTINE_HTML.slice(0, startIdx + startMarker.length) + safeJson + PRISTINE_HTML.slice(endIdx);
+  const blob = new Blob([finalHtml], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "buku-popup-2026-2027-FINAL.html";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  playSfx("sparkle");
+  showToast("📦 Export berhasil! Kirim file FINAL itu ke pacarmu ♥", "#7BA067");
+}
+
+async function saveNodePNG(nodeId, filename) {
+  const node = document.getElementById(nodeId);
+  if (!node || !window.htmlToImage) return showToast("Simpan PNG butuh koneksi CDN html-to-image.", "#E85D52");
+  try {
+    const url = await window.htmlToImage.toPng(node, { pixelRatio: 2 });
+    const a = document.createElement("a"); a.download = filename; a.href = url; a.click();
+    showToast("✓ Berhasil disimpan sebagai PNG!", "#7BA067");
+  } catch { showToast("Gagal mengekspor PNG.", "#E85D52"); }
+}
+
+// Secret triggers: Ctrl+Shift+E & triple-click on HUD logo badge
+window.addEventListener("keydown", e => {
+  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "e") {
+    e.preventDefault();
+    state.creatorMode ? closeCreatorDrawer() : openCreatorDrawer();
+  }
+});
+
+window.addEventListener("pointermove", e => {
+  if (state.liteMotion || document.body.classList.contains("popup-open")) return;
+  document.documentElement.style.setProperty("--px", (((e.clientX / window.innerWidth) - 0.5) * 14).toFixed(1) + "px");
+  document.documentElement.style.setProperty("--py", (((e.clientY / window.innerHeight) - 0.5) * 10).toFixed(1) + "px");
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+  // Capture pristine HTML BEFORE any runtime DOM mutation or GSAP inline styles
+  PRISTINE_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  const logo = document.getElementById("hudLogoTrigger");
+  let clicks = 0, clickTimer = null;
+  if (logo) logo.addEventListener("click", () => {
+    clicks++;
+    clearTimeout(clickTimer);
+    clickTimer = setTimeout(() => clicks = 0, 500);
+    if (clicks >= 3) { clicks = 0; openCreatorDrawer(); }
+  });
+  updateHud();
+  renderSpread();
+  if (isCreatorUrl) openCreatorDrawer();
+});
+</script>
+</body>
+</html>
