@@ -11,6 +11,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Draggable.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js" defer></script>
 <style>
   :root {
     --desk: #26282B;
@@ -161,6 +162,80 @@
   .nice-scroll::-webkit-scrollbar-thumb { background: rgba(61,46,40,0.28); border-radius: 99px; }
   .puppet-hand { position: absolute; top: -28px; left: 50%; transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity 0.15s ease; z-index: 50; }
   .is-dragging .puppet-hand { opacity: 1; }
+
+  /* ==================== PHASE 2 STYLES (SPREADS 5, 6, 7 & MINI-PLAYER) ==================== */
+  @keyframes reelSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes headBob { 0%,100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-4px) rotate(1.5deg); } }
+  @keyframes speakerPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  @keyframes floatNoteUp { 0% { opacity: 1; transform: translate(0, 0) scale(0.9); } 100% { opacity: 0; transform: translate(var(--nx, 12px), -68px) scale(1.3); } }
+  @keyframes gachaFallbackBob { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-10px) rotate(12deg); } }
+  @keyframes gachaShakeBox { 0%,100% { transform: translate(0,0) rotate(0deg); } 20% { transform: translate(-4px,2px) rotate(-2deg); } 40% { transform: translate(4px,-2px) rotate(2deg); } 60% { transform: translate(-3px,-2px) rotate(-1deg); } 80% { transform: translate(3px,2px) rotate(1deg); } }
+  @keyframes capsuleDrop { 0% { transform: translateY(-28px) scale(0.75); opacity: 0; } 65% { transform: translateY(4px) scale(1.06); opacity: 1; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+
+  .reel-spin { animation: reelSpin 2.2s linear infinite; transform-origin: center center; }
+  .head-bob { animation: headBob 0.56s ease-in-out infinite; transform-origin: bottom center; }
+  .speaker-pump { animation: speakerPulse 0.28s ease-in-out infinite; transform-origin: center center; }
+  .float-note { position: fixed; pointer-events: none; z-index: 270; animation: floatNoteUp 1.05s ease-out forwards; }
+  .gacha-shaking { animation: gachaShakeBox 0.42s ease-in-out; }
+  .capsule-drop-in { animation: capsuleDrop 0.45s cubic-bezier(.34,1.56,.64,1) forwards; }
+  body.lite-motion .reel-spin, body.lite-motion .head-bob, body.lite-motion .speaker-pump, body.lite-motion .gacha-fallback-cap { animation: none !important; }
+
+  .dropzone-hot { outline: 3px dashed #F6CE68 !important; box-shadow: 0 0 0 6px rgba(246,206,104,0.35), inset 0 0 22px rgba(246,206,104,0.28) !important; transform: scale(1.015); }
+  .lcd-screen {
+    background: linear-gradient(180deg, #C5D4B8 0%, #B4C7A5 100%);
+    color: #2A3A28;
+    border: 3px solid #3D2E28;
+    box-shadow: inset 0 3px 8px rgba(42,58,40,0.3);
+  }
+  .lcd-scanlines {
+    background-image: repeating-linear-gradient(0deg, rgba(42,58,40,0.06) 0px, rgba(42,58,40,0.06) 1px, transparent 1px, transparent 3px);
+  }
+  .eq-bar { transition: height 0.08s ease; min-height: 4px; }
+
+  /* Denim & Postage Stamp (Spread 6) */
+  .denim-bg {
+    background-color: #5D7E9A;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 2px, transparent 2px, transparent 5px),
+      repeating-linear-gradient(-45deg, rgba(20,34,52,0.06) 0px, rgba(20,34,52,0.06) 2px, transparent 2px, transparent 6px);
+  }
+  .denim-stitch { border: 2px dashed rgba(246,206,104,0.72); box-shadow: inset 0 0 0 3px rgba(40,58,76,0.25); }
+  .postage-stamp {
+    background: #FFFDF7;
+    padding: 6px;
+    border-radius: 3px;
+    box-shadow: 0 6px 12px rgba(20,28,38,0.35);
+    background-image: radial-gradient(circle at 0 50%, transparent 3.5px, #FFFDF7 3.8px);
+    -webkit-mask-image:
+      radial-gradient(circle 4px at 0 0, transparent 98%, #000 100%),
+      radial-gradient(circle 4px at 100% 0, transparent 98%, #000 100%);
+    outline: 3px dotted #FBF3DF;
+    outline-offset: -1.5px;
+  }
+  .env-flap-3d { transform-origin: top center; transition: transform 0.65s cubic-bezier(.34,1.25,.64,1); transform-style: preserve-3d; }
+  .env-flap-open { transform: rotateX(175deg); }
+  .env-letter-slide { transition: transform 0.72s cubic-bezier(.22,1,.36,1), opacity 0.45s ease; }
+
+  /* Persistent Mini-Player */
+  #phase2-mini-player-mount {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 140;
+    pointer-events: none;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .mini-player-bar { pointer-events: auto; max-width: 390px; width: 100%; }
+  @media (max-width: 640px) {
+    #phase2-mini-player-mount { justify-content: center; bottom: 8px; left: 8px; right: 8px; }
+    .mini-player-bar { max-width: 100%; }
+  }
+
+  /* Spread 7 Quest Drag Hint */
+  .quest-card-row { transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease; }
+  .quest-card-row.dragging-quest { opacity: 0.78; transform: scale(1.02); box-shadow: 0 8px 18px rgba(0,0,0,0.35); }
 </style>
 </head>
 <body class="pb-16">
@@ -240,7 +315,7 @@
       <div>
         <div class="flex items-center gap-2 mb-1">
           <span class="font-pixel text-[8px] px-2 py-0.5 rounded bg-[#E85D52] text-white">MODE KURATOR</span>
-          <span id="creatorSlotPill" class="font-pixel text-[8px] px-2 py-0.5 rounded bg-[#F6CE68] text-[#3D2E28]">Foto: 0 / 11 Slot</span>
+          <span id="creatorSlotPill" class="font-pixel text-[8px] px-2 py-0.5 rounded bg-[#F6CE68] text-[#3D2E28]">Foto: 0 / 14 Slot</span>
         </div>
         <h2 class="font-ui font-bold text-lg leading-tight">Mode Kurator (Khusus Kamu)</h2>
         <p class="text-[11px] text-[#E6DEC8] mt-1 leading-snug">
@@ -307,7 +382,104 @@ window.DEFAULT_CONFIG = /*__DEFAULT_CONFIG_START__*/{
     { "id": 2, "date": "Sep 2026", "place": "Kopi Janjiw", "story": "Ngopi bareng biar melek ngerjain tugas Pubdok.", "icon": "☕" },
     { "id": 3, "date": "Nov 2026", "place": "Kebun Teh", "story": "Kabut dingin, bunga biru, dan resmi jadian 17.11.2026!", "icon": "🌿" }
   ],
-  "studioCaption": "STUDIO KITA • 17.11.2026"
+  "studioCaption": "STUDIO KITA • 17.11.2026",
+  "spread5": {
+    "playlist": [
+      {
+        "id": "track1",
+        "title": "Pertama Kali Bertemu",
+        "artist": "OST Pubdok 2026",
+        "moodLabel": "WARM & NOSTALGIC",
+        "color": "#F6CE68",
+        "lyric": "Di sela revisi poster, senyummu jadi alasan paling manis buat betah.",
+        "memoryNote": "Vibe sore di sekre PKKMB waktu kacamata kita jadi bahan obrolan pertama.",
+        "audioUrl": "",
+        "embedUrl": "",
+        "synthIdx": 0
+      },
+      {
+        "id": "track2",
+        "title": "Janji Jiwa Tengah Malam",
+        "artist": "Lo-Fi Kopi Susu",
+        "moodLabel": "COZY NIGHT",
+        "color": "#87B8D4",
+        "lyric": "Dua gelas dingin, obrolan hangat, nggak pernah kehabisan cerita.",
+        "memoryNote": "Lagu buat nemenin habis nonton film bareng sambil nunggu kredit akhir.",
+        "audioUrl": "",
+        "embedUrl": "",
+        "synthIdx": 1
+      },
+      {
+        "id": "track3",
+        "title": "Kabut 17 November",
+        "artist": "Kebun Teh Sessions",
+        "moodLabel": "DREAMY ACOUSTIC",
+        "color": "#7BA067",
+        "lyric": "Dinginnya kebun teh kalah hangat sama bunga biru di tanganmu.",
+        "memoryNote": "Soundtrack resmi tanggal 17.11.2026 waktu semuanya jadi 'kita'.",
+        "audioUrl": "",
+        "embedUrl": "",
+        "synthIdx": 2
+      },
+      {
+        "id": "track4",
+        "title": "Foto Berdua di Kotak",
+        "artist": "Arcade Pop",
+        "moodLabel": "PLAYFUL & CUTE",
+        "color": "#F0A07B",
+        "lyric": "Tiga, dua, satu — pose paling lucu biar satu buat kamu, satu buat aku.",
+        "memoryNote": "Ingat ketawa kita waktu countdown photostrip terlalu cepet!",
+        "audioUrl": "",
+        "embedUrl": "",
+        "synthIdx": 3
+      },
+      {
+        "id": "track5",
+        "title": "Menuju 2027 Bersamamu",
+        "artist": "Starlight Chiptune",
+        "moodLabel": "HOPEFUL FINALE",
+        "color": "#B8A9D9",
+        "lyric": "Banyak quest baru menunggu, yang penting player dua tetap kamu.",
+        "memoryNote": "Lagu penutup 2026 sekaligus intro buat semua rencana manis di 2027.",
+        "audioUrl": "",
+        "embedUrl": "",
+        "synthIdx": 4
+      }
+    ]
+  },
+  "spread6": {
+    "stampPhoto": "",
+    "stampCaption": "Partner Terbaik 2026",
+    "letterTitle": "Halo Sayang,",
+    "letterBody": "Nggak kerasa ya, dari awalnya cuma ketemu di sela kesibukan PKKMB dan bahas kacamata, sekarang 2026 kita dipenuhi banyak banget momen yang selalu bikin aku senyum sendiri kalau diingat.\n\nTerima kasih sudah jadi partner ngopi paling seru, teman maraton film yang selalu siap dengerin komentarku, dan orang yang bikin hari 17 November di kebun teh jadi salah satu kenangan terhangat seumur hidupku.\n\nDi 2027 nanti, aku nggak minta hal yang muluk-muluk — cukup kita tetap saling cerita, saling jaga, dan terus nambah koleksi tawa kecil bareng-bareng. Aku sayang kamu, selalu ♥",
+    "loveReasons": [
+      { "num": "01", "title": "Sabar Banget", "desc": "Selalu tenang dengerin cerita panjangku bahkan pas lagi capek sekalipun.", "expr": "happy" },
+      { "num": "02", "title": "Lucu & Receh", "desc": "Candaan kecilmu selalu berhasil bikin mood aku langsung naik level.", "expr": "wink" },
+      { "num": "03", "title": "Hatinya Baik", "desc": "Cara kamu perhatian ke hal-hal kecil itu bikin aku merasa paling dihargai.", "expr": "happy" },
+      { "num": "04", "title": "Selalu Ada Waktu", "desc": "Dari nemenin revisi sampai nonton bareng, kamu nggak pernah absen.", "expr": "wink" },
+      { "num": "05", "title": "Keren Pol!", "desc": "Tetap jadi dirimu sendiri yang hangat, seru, dan bikin aku bangga tiap hari.", "expr": "happy" }
+    ],
+    "gachaCoupons": [
+      { "id": "cp_kopi", "title": "Voucher Kopi Janji Jiwa", "desc": "Bebas pilih 1 menu favoritmu di Janji Jiwa, aku yang traktir + nemenin ngobrol!", "rarity": "COMMON", "color": "#87B8D4" },
+      { "id": "cp_debat", "title": "Kartu Menang Debat 1x", "desc": "Kartu sakti! Berlaku satu kali buat menang otomatis pas kita lagi debat receh.", "rarity": "LEGENDARY", "color": "#F6CE68" },
+      { "id": "cp_peluk", "title": "Peluk 5 Menit Tanpa Ganggu", "desc": "Tukar kapan pun kamu lagi capek atau kangen — recharge energi +100%.", "rarity": "RARE", "color": "#E85D52" },
+      { "id": "cp_film", "title": "Bebas Pilih Film & Cemilan", "desc": "Kamu pegang remote penuh buat movie date berikutnya, aku cuma ikut asik aja.", "rarity": "COMMON", "color": "#7BA067" },
+      { "id": "cp_sore", "title": "Jalan Sore Random", "desc": "Spontan naik motor/jalan sore cari jajanan enak tanpa rencana ribet.", "rarity": "RARE", "color": "#F0A07B" },
+      { "id": "cp_foto", "title": "Photo Booth Round 2", "desc": "Satu sesi photostrip lagi di 2027 biar koleksi strip kembar kita makin banyak!", "rarity": "EPIC", "color": "#B8A9D9" }
+    ]
+  },
+  "spread7": {
+    "quests": [
+      { "id": "q1", "text": "Nonton minimal 5 film baru lagi di bioskop 2027", "tag": "DATE" },
+      { "id": "q2", "text": "Balik ke kebun teh / naik ke tempat adem berdua", "tag": "TRIP" },
+      { "id": "q3", "text": "Coba kafe & tempat mie ayam enak yang belum pernah kita datangi", "tag": "FOOD" },
+      { "id": "q4", "text": "Foto studio / photostrip edisi anniversary berikutnya", "tag": "PHOTO" },
+      { "id": "q5", "text": "Rayakan 1 tahun 17.11.2027 dengan kado buatan sendiri", "tag": "MAIN" }
+    ],
+    "endingTitle": "Season 2026 Clear!",
+    "endingMessage": "Terima kasih sudah main di Season 2026 bersamaku dari Episode 0 sampai Ending ini. Save file disimpan otomatis di hati — siap lanjut ke Season 2027?",
+    "waNumber": ""
+  }
 }/*__DEFAULT_CONFIG_END__*/;
 </script>
 
@@ -326,14 +498,33 @@ const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-
 const urlParams = new URLSearchParams(window.location.search);
 const isCreatorUrl = urlParams.get("edit") === "1";
 
+function escHtml(s) {
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function escAttr(s) { return escHtml(s); }
+
 function cloneDeep(obj) { return JSON.parse(JSON.stringify(obj)); }
 function loadJson(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
 function normalizeConfig(raw) {
   const base = cloneDeep(window.DEFAULT_CONFIG);
   const src = raw || {};
+  const defPlaylist = base.spread5.playlist;
+  const rawPlaylist = Array.isArray(src.spread5?.playlist) && src.spread5.playlist.length ? src.spread5.playlist : defPlaylist;
+  const playlist = rawPlaylist.map((t, i) => ({ ...(defPlaylist[i % defPlaylist.length] || {}), ...(t || {}), id: t?.id || `track${i + 1}`, synthIdx: typeof t?.synthIdx === "number" ? t.synthIdx : i % 5 }));
+  const defReasons = base.spread6.loveReasons;
+  const rawReasons = Array.isArray(src.spread6?.loveReasons) && src.spread6.loveReasons.length ? src.spread6.loveReasons : defReasons;
+  const loveReasons = defReasons.map((dr, i) => ({ ...dr, ...(rawReasons[i] || {}), num: rawReasons[i]?.num || dr.num }));
+  const defCoupons = base.spread6.gachaCoupons;
+  const rawCoupons = Array.isArray(src.spread6?.gachaCoupons) && src.spread6.gachaCoupons.length ? src.spread6.gachaCoupons : defCoupons;
+  const gachaCoupons = rawCoupons.map((cp, i) => ({ ...(defCoupons[i % defCoupons.length] || {}), ...(cp || {}), id: cp?.id || `cp_${i + 1}` }));
+  const defQuests = base.spread7.quests;
+  const rawQuests = Array.isArray(src.spread7?.quests) && src.spread7.quests.length ? src.spread7.quests : defQuests;
+  const quests = rawQuests.map((q, i) => ({ id: q?.id || `q${i + 1}`, text: q?.text || "", tag: q?.tag || "QUEST" })).filter(q => q.text.trim().length > 0);
+  const syncedWa = src.spread7?.waNumber !== undefined ? src.spread7.waNumber : (src.waNumber ?? base.waNumber);
   return {
     ...base,
     ...src,
+    waNumber: syncedWa || "",
     spread1: { ...base.spread1, ...(src.spread1 || {}) },
     spread2: {
       ...base.spread2,
@@ -345,6 +536,23 @@ function normalizeConfig(raw) {
       ...base.spread4,
       ...(src.spread4 || {}),
       photos: Array.isArray(src.spread4?.photos) ? [...src.spread4.photos, "", "", "", ""].slice(0, 4) : [...base.spread4.photos]
+    },
+    spread5: {
+      ...base.spread5,
+      ...(src.spread5 || {}),
+      playlist
+    },
+    spread6: {
+      ...base.spread6,
+      ...(src.spread6 || {}),
+      loveReasons,
+      gachaCoupons
+    },
+    spread7: {
+      ...base.spread7,
+      ...(src.spread7 || {}),
+      quests: quests.length ? quests : defQuests,
+      waNumber: syncedWa || ""
     }
   };
 }
@@ -370,7 +578,27 @@ const state = {
   studioFilter: "original",
   studioPrinted: savedProgress?.studioPrinted || false,
   studioCountdown: null,
-  studioStickers: []
+  studioStickers: [],
+  // Spread 5 (Mixtape Lounge)
+  favoriteTrackId: savedProgress?.favoriteTrackId || "",
+  activeTrackId: savedProgress?.favoriteTrackId || "",
+  lastPlayedTrackId: savedProgress?.favoriteTrackId || "",
+  musicPlaying: false,
+  musicVolume: 0.72,
+  noteClicks: 0,
+  miniPlayerDismissed: false,
+  // Spread 6 (Letter, Love Cards & Gacha)
+  letterOpened: !!savedProgress?.letterOpened,
+  buttonComboBest: Number(savedProgress?.buttonComboBest || 0),
+  buttonComboNow: 0,
+  loveCardIdx: 0,
+  claimedCoupons: Array.isArray(savedProgress?.claimedCoupons) ? savedProgress.claimedCoupons : [],
+  dispensedCoupon: null,
+  // Spread 7 (Wishlist 2027, Lanterns & Ending)
+  customQuests2027: Array.isArray(savedProgress?.customQuests2027) ? savedProgress.customQuests2027 : [],
+  doneQuestIds2027: Array.isArray(savedProgress?.doneQuestIds2027) ? savedProgress.doneQuestIds2027 : [],
+  questOrder2027: Array.isArray(savedProgress?.questOrder2027) ? savedProgress.questOrder2027 : [],
+  lanterns2027: Array.isArray(savedProgress?.lanterns2027) ? savedProgress.lanterns2027 : []
 };
 
 function saveState() {
@@ -381,7 +609,15 @@ function saveState() {
       bouquetWrap: state.bouquetWrap,
       bouquetItems: state.bouquetItems,
       bouquetTied: state.bouquetTied,
-      studioPrinted: state.studioPrinted
+      studioPrinted: state.studioPrinted,
+      favoriteTrackId: state.favoriteTrackId,
+      letterOpened: state.letterOpened,
+      claimedCoupons: state.claimedCoupons,
+      customQuests2027: state.customQuests2027,
+      doneQuestIds2027: state.doneQuestIds2027,
+      questOrder2027: state.questOrder2027,
+      lanterns2027: state.lanterns2027,
+      buttonComboBest: state.buttonComboBest
     }));
   } catch (e) {}
 }
@@ -492,10 +728,76 @@ function toggleSfx() { state.sfxOn = !state.sfxOn; updateHud(); if (state.sfxOn)
 function toggleLiteMotion() { state.liteMotion = !state.liteMotion; saveState(); updateHud(); playSfx("pop"); }
 
 let activeRafs = [];
-function stopCanvasLoops() { activeRafs.forEach(id => cancelAnimationFrame(id)); activeRafs = []; }
+let gachaMatterCleanup = null;
+let letterTypeTimer = null;
+let buttonComboResetTimer = null;
+
+function stopCanvasLoops() {
+  activeRafs.forEach(id => { try { cancelAnimationFrame(id); } catch (e) {} });
+  activeRafs = [];
+  if (typeof gachaMatterCleanup === "function") {
+    try { gachaMatterCleanup(); } catch (e) {}
+    gachaMatterCleanup = null;
+  }
+  s7SkyController = null;
+  if (letterTypeTimer) { clearInterval(letterTypeTimer); letterTypeTimer = null; }
+}
 function goToSpread(num) {
   const n = Math.max(1, Math.min(7, Number(num)));
   stopCanvasLoops(); state.spread = n; playSfx("paper"); renderSpread();
+  if (typeof updateMiniPlayerUI === "function") updateMiniPlayerUI();
+}
+
+const STAMP_CATALOG = [
+  { id: "s1", sheet: 1, title: "Origin Story!", icon: "👓", hint: "Lembar 1 — pasang kacamata ke dialog buram" },
+  { id: "s2", sheet: 2, title: "Partner Ngopi!", icon: "☕", hint: "Lembar 2 — temukan 2 cup Janji Jiwa" },
+  { id: "s3", sheet: 3, title: "17.11 Unlocked!", icon: "🌼", hint: "Lembar 3 — selipkan Edelweiss Pita 17.11" },
+  { id: "s4", sheet: 4, title: "Photo Booth Duo!", icon: "📸", hint: "Lembar 4 — cetak 2 photostrip kembar" },
+  { id: "s5", sheet: 5, title: "Music Lover!", icon: "🎵", hint: "Lembar 5 — klik hati/speaker 5x" },
+  { id: "s6", sheet: 6, title: "Overload Sayang!", icon: "💌", hint: "Lembar 6 — combo klik kancing baju besar" },
+  { id: "s7", sheet: 7, title: "Season 2026 Clear!", icon: "🏆", hint: "Lembar 7 — buka peti sertifikat ending" }
+];
+
+function openStampAlbumPopup() {
+  const unlockedCount = STAMP_CATALOG.filter(st => !!state.stamps[st.id]).length;
+  const pct = Math.round((unlockedCount / STAMP_CATALOG.length) * 100);
+  const html = `
+    <div class="space-y-3">
+      <div class="bg-[#EFE2C4] border-2 border-[#3D2E28] rounded-2xl p-3">
+        <div class="flex items-center justify-between font-pixel text-[8.5px] text-[#3D2E28] mb-1.5">
+          <span>KOLEKSI STEMPEL 2026</span>
+          <span>${unlockedCount}/7 (${pct}%)</span>
+        </div>
+        <div class="w-full h-3.5 rounded-full bg-white border-2 border-[#3D2E28] overflow-hidden">
+          <div class="h-full bg-[#7BA067] transition-all duration-300" style="width:${pct}%"></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        ${STAMP_CATALOG.map(st => {
+          const got = state.stamps[st.id];
+          return `
+            <button type="button" onclick="window.BookAPI.closeFocusPopup();window.BookAPI.goToSpread(${st.sheet});" class="text-left p-2.5 rounded-2xl border-2 border-[#3D2E28] flex items-center gap-3 transition hover:scale-[1.01] ${got ? 'bg-[#FFF6DC] shadow-md' : 'bg-[#EAE4D3] opacity-80'}">
+              <div class="w-12 h-12 rounded-xl border-2 border-dashed border-[#3D2E28] flex items-center justify-center text-2xl shrink-0 ${got ? 'bg-[#F6CE68]' : 'bg-[#D6CFC0] grayscale'}">
+                ${got ? escHtml(got.iconSvg || st.icon) : "🔒"}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-pixel text-[7px] px-1.5 py-0.5 rounded ${got ? 'bg-[#7BA067] text-white' : 'bg-[#6B6F75] text-[#FBF3DF]'}">${got ? "TERBUKA" : "TERKUNCI"}</span>
+                  <span class="font-pixel text-[7px] text-[#6B8BA4]">L${st.sheet}</span>
+                </div>
+                <div class="font-ui font-bold text-sm text-[#3D2E28] leading-tight mt-0.5 truncate">${escHtml(st.title)}</div>
+                <div class="text-[11px] text-[#5E4E45] leading-snug">${escHtml(st.hint)}</div>
+              </div>
+            </button>`;
+        }).join("")}
+      </div>
+      <div class="text-center font-hand text-xl font-bold text-[#6B8BA4]">Klik slot mana pun buat langsung lompat ke lembarnya! ✨</div>
+    </div>`;
+  window.BookAPI.openFocusPopup(html, {
+    badge: `★ STAMP ALBUM • ${unlockedCount}/7`,
+    title: "Album Stiker Retro Kita",
+    subtitle: "Kumpulkan ketujuh stempel sepanjang 2026!"
+  });
 }
 
 window.BookAPI = {
@@ -735,14 +1037,15 @@ function animateLayers() {
   if (layers.length) gsap.fromTo(layers, { rotateX: -52, transformOrigin: "bottom center", opacity: 0, y: 12 }, { rotateX: 0, opacity: 1, y: 0, duration: 0.52, stagger: 0.055, ease: "back.out(1.45)", clearProps: "transform" });
 }
 function renderSpread() {
+  stopCanvasLoops();
   const sp = document.getElementById("bookSpread");
   if (state.spread === 1) renderSpread1(sp);
   else if (state.spread === 2) renderSpread2(sp);
   else if (state.spread === 3) renderSpread3(sp);
   else if (state.spread === 4) renderSpread4(sp);
-  else if (state.spread === 5) renderSpread5Stub(sp);
-  else if (state.spread === 6) renderSpread6Stub(sp);
-  else renderSpread7Stub(sp);
+  else if (state.spread === 5) renderSpread5(sp);
+  else if (state.spread === 6) renderSpread6(sp);
+  else renderSpread7(sp);
   updateNav(); requestAnimationFrame(animateLayers);
 }
 
@@ -778,9 +1081,12 @@ function renderSpread1(spread) {
         <div class="flex items-center gap-1.5">
           ${["#F6CE68","#6B8BA4","#E85D52","#7BA067"].map(c=>`<button onclick="state.swatchColor='${c}';playSfx('pop');renderSpread();" class="w-7 h-7 rounded-lg border-2 border-[#3D2E28] ${sc===c?'ring-2 ring-[#3D2E28] scale-110':''}" style="background:${c}"></button>`).join("")}
         </div>
-        <div class="flip-wrap w-[150px] h-[52px] ${state.idFlipL?'flipped':''}" onclick="state.idFlipL=!state.idFlipL;playSfx('legoClick');renderSpread();">
+        <div class="flip-wrap w-[158px] h-[54px] ${state.idFlipL?'flipped':''}" onclick="state.idFlipL=!state.idFlipL;playSfx('legoClick');renderSpread();">
           <div class="flip-inner">
-            <div class="flip-face bg-[#6B8BA4] border-2 border-[#3D2E28] rounded-xl px-2 py-1 text-[#FBF3DF] flex flex-col justify-center"><div class="font-pixel text-[7px] text-[#F6CE68]">ID PANITIA</div><div class="text-[11px] font-bold">DESAIN • FLIP</div></div>
+            <div class="flip-face bg-[#6B8BA4] border-2 border-[#3D2E28] rounded-xl px-2 py-1 text-[#FBF3DF] flex items-center gap-1.5">
+              ${state.config.spread1?.mePhoto ? `<img src="${escAttr(state.config.spread1.mePhoto)}" alt="${escAttr(state.config.cewekName)}" class="w-9 h-9 rounded-lg object-cover border border-[#FBF3DF] shrink-0"/>` : ""}
+              <div class="min-w-0"><div class="font-pixel text-[6.5px] text-[#F6CE68] truncate">ID PANITIA</div><div class="text-[10.5px] font-bold truncate">DESAIN • FLIP</div></div>
+            </div>
             <div class="flip-face flip-back bg-[#FBF3DF] border-2 border-[#3D2E28] rounded-xl px-2 py-1 flex flex-col justify-center"><div class="font-pixel text-[7px] text-[#E85D52]">SKILL +99</div><div class="text-[10px] font-bold">Revisi Estetik</div></div>
           </div>
         </div>
@@ -816,7 +1122,10 @@ function renderSpread1(spread) {
         </div>` : ""}
       </div>
       <div class="flex items-center justify-between popup-layer">
-        <div id="dragIdPass" class="drag-item bg-[#2B303A] text-[#F6CE68] border-2 border-[#3D2E28] rounded-xl px-2.5 py-1.5 font-pixel text-[8px] z-30">ID PASS ➔</div>
+        <div id="dragIdPass" class="drag-item bg-[#2B303A] text-[#F6CE68] border-2 border-[#3D2E28] rounded-xl px-2 py-1 font-pixel text-[8px] z-30 flex items-center gap-1.5">
+          ${state.config.spread1?.himPhoto ? `<img src="${escAttr(state.config.spread1.himPhoto)}" alt="${escAttr(state.config.cowokName)}" class="w-6 h-6 rounded-md object-cover border border-[#F6CE68] shrink-0 pointer-events-none"/>` : ""}
+          <span>ID PASS ➔</span>
+        </div>
         <button id="cardReaderSlot" onclick="event.stopPropagation();playSfx('beep');goToSpread(2);" class="stud-btn bg-[#E85D52] text-[#FBF3DF] px-3 py-2 rounded-xl font-pixel text-[9px] min-h-[42px]">CARD READER →</button>
       </div>
     </div>
@@ -1006,14 +1315,81 @@ function openJanjiwPopup() {
       </div>`;
   openFocusPopup(`${img}<div class="mt-3 bg-white border-2 border-dashed border-[#3D2E28] rounded-xl p-3 font-pixel text-[9px] space-y-1.5"><div class="text-center text-[#3D2E28] border-b border-dashed border-[#3D2E28] pb-1">STRUK KOPI JANJI JIWA • 2 CUP</div><div class="flex justify-between"><span>Cup #1 • ${state.config.janjiwMenu1}</span><span>♥</span></div><div class="flex justify-between"><span>Cup #2 • ${state.config.janjiwMenu2}</span><span>♥</span></div><div class="text-[#B83232] font-sans text-xs font-bold pt-1 border-t border-dashed border-[#3D2E28]">${state.config.janjiwNote}</div></div>`, { badge: "★ EASTER EGG • 2/7", title: "Scrapbook Kopi Janji Jiwa", subtitle: "Nemenin sampai kredit akhir!" });
 }
+function initBonusScratchCanvas() {
+  try {
+    const c = document.getElementById("bonusScratchCanvas");
+    if (!c) return;
+    const rect = c.getBoundingClientRect();
+    c.width = Math.max(240, Math.round(rect.width || 320));
+    c.height = Math.max(120, Math.round(rect.height || 140));
+    const ctx = c.getContext("2d");
+    const grad = ctx.createLinearGradient(0, 0, c.width, c.height);
+    grad.addColorStop(0, "#C7CED6");
+    grad.addColorStop(0.5, "#E8EDF2");
+    grad.addColorStop(1, "#AEB8C4");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "rgba(61,46,40,0.14)";
+    for (let x = 8; x < c.width; x += 24) {
+      for (let y = 8; y < c.height; y += 24) ctx.fillRect(x, y, 4, 4);
+    }
+    ctx.fillStyle = "#3D2E28";
+    ctx.font = "bold 12px Silkscreen, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("GOSOK KARTU RAHASIA!", c.width / 2, c.height / 2 + 4);
+
+    let scratching = false, strokes = 0, revealed = false;
+    const scratch = e => {
+      if (!scratching || revealed) return;
+      const rc = c.getBoundingClientRect();
+      const px = (e.touches ? e.touches[0].clientX : e.clientX) - rc.left;
+      const py = (e.touches ? e.touches[0].clientY : e.clientY) - rc.top;
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      ctx.arc(px * (c.width / rc.width), py * (c.height / rc.height), 24, 0, Math.PI * 2);
+      ctx.fill();
+      if (++strokes > 32) {
+        revealed = true;
+        c.style.transition = "opacity 0.35s ease";
+        c.style.opacity = "0";
+        c.style.pointerEvents = "none";
+        playSfx("sparkle");
+      }
+    };
+    c.onpointerdown = e => { scratching = true; scratch(e); };
+    c.onpointermove = scratch;
+    c.onpointerup = () => { scratching = false; };
+    c.onpointerleave = () => { scratching = false; };
+  } catch (err) {}
+}
+
 function openBonusRollPopup() {
   try {
     const bonusPhotos = state.config?.spread2?.bonusPhotos || [];
     const polaroids = state.config?.polaroids || [];
+    const scratchPhoto = state.config?.spread2?.scratchPhoto || "";
+    const scratchInner = scratchPhoto
+      ? `<img src="${escAttr(scratchPhoto)}" alt="Kartu Gosok Rahasia" class="w-full h-full object-cover" />`
+      : `<div class="w-full h-full flex flex-col items-center justify-center px-3 text-center" style="background:linear-gradient(135deg,#FFE8B3 0%,#F9D6DC 100%)">
+          <div class="text-2xl mb-1">🍿♥</div>
+          <div class="font-hand text-xl font-bold text-[#3D2E28] leading-tight">"Hadiah rahasia: 1x voucher popcorn ukuran besar buat kita!"</div>
+        </div>`;
     openFocusPopup(
-      `<div class="grid grid-cols-3 gap-2 mb-3">${polaroids.map((p, idx) => `<div class="flip-wrap h-32" onclick="this.classList.toggle('flipped');playSfx('pop');"><div class="flip-inner"><div class="flip-face bg-white p-1 border-2 border-[#3D2E28] rounded shadow text-center"><div class="h-16 bg-[#DCE8F2] overflow-hidden flex items-center justify-center text-2xl">${bonusPhotos[idx] ? `<img src="${bonusPhotos[idx]}" alt="${p.place}" class="w-full h-full object-cover"/>` : p.icon}</div><div class="font-hand text-sm font-bold mt-1">${p.place}</div></div><div class="flip-face flip-back bg-[#FBF3DF] p-1.5 border-2 border-[#3D2E28] rounded text-center flex items-center"><span class="font-hand text-xs font-bold">${p.story}</span></div></div></div>`).join("")}</div><div class="relative bg-[#FFF9E6] border-2 border-[#3D2E28] rounded-xl p-3 cursor-pointer" onclick="this.querySelector('.washi').classList.toggle('tape-peeled');playSfx('rip');"><div class="washi w-24 h-5 absolute -top-2 left-3 transition-all font-pixel text-[7px] flex items-center justify-center">KELUPAS!</div><div class="font-hand text-lg font-bold pl-2">"Rahasia: aku selalu senyum tiap lihat notif dari kamu ♥"</div></div>`,
-      { badge: "🎞 BONUS ROLL 2026", title: "Polaroid & Selotip Rahasia", subtitle: "Klik foto untuk balik!" }
+      `<div class="grid grid-cols-3 gap-2 mb-3">${polaroids.map((p, idx) => `<div class="flip-wrap h-32" onclick="this.classList.toggle('flipped');playSfx('pop');"><div class="flip-inner"><div class="flip-face bg-white p-1 border-2 border-[#3D2E28] rounded shadow text-center"><div class="h-16 bg-[#DCE8F2] overflow-hidden flex items-center justify-center text-2xl">${bonusPhotos[idx] ? `<img src="${escAttr(bonusPhotos[idx])}" alt="${escAttr(p.place)}" class="w-full h-full object-cover"/>` : p.icon}</div><div class="font-hand text-sm font-bold mt-1">${escHtml(p.place)}</div></div><div class="flip-face flip-back bg-[#FBF3DF] p-1.5 border-2 border-[#3D2E28] rounded text-center flex items-center"><span class="font-hand text-xs font-bold">${escHtml(p.story)}</span></div></div></div>`).join("")}</div>
+      <div class="mb-3">
+        <div class="flex items-center justify-between font-pixel text-[7.5px] text-[#3D2E28] mb-1">
+          <span>KARTU GOSOK RANDOM</span>
+          <button type="button" onclick="const cv=document.getElementById('bonusScratchCanvas');if(cv){cv.style.opacity='0';cv.style.pointerEvents='none';playSfx('chime');}" class="underline text-[#6B8BA4]">Buka langsung</button>
+        </div>
+        <div class="relative w-full h-36 rounded-xl border-2 border-[#3D2E28] overflow-hidden shadow-inner bg-white">
+          ${scratchInner}
+          <canvas id="bonusScratchCanvas" class="absolute inset-0 w-full h-full cursor-pointer touch-none"></canvas>
+        </div>
+      </div>
+      <div class="relative bg-[#FFF9E6] border-2 border-[#3D2E28] rounded-xl p-3 cursor-pointer" onclick="this.querySelector('.washi').classList.toggle('tape-peeled');playSfx('rip');"><div class="washi w-24 h-5 absolute -top-2 left-3 transition-all font-pixel text-[7px] flex items-center justify-center">KELUPAS!</div><div class="font-hand text-lg font-bold pl-2">"Rahasia: aku selalu senyum tiap lihat notif dari kamu ♥"</div></div>`,
+      { badge: "🎞 BONUS ROLL 2026", title: "Polaroid & Selotip Rahasia", subtitle: "Klik foto untuk balik & gosok kartu perak!" }
     );
+    setTimeout(initBonusScratchCanvas, 60);
   } catch (err) {
     console.error("Failed to open Bonus Roll popup:", err);
     showToast("Gagal membuka Bonus Roll Polaroid.", "#E85D52");
@@ -1412,52 +1788,1499 @@ function openTwinStripPopup() {
 }
 
 /* ============================================================================
-   SPREADS 5, 6, 7 — CLEAN PHASE 2 MOUNT STUBS FOR ANTIGRAVITY
+   SPREAD 5 — MIXTAPE LOUNGE: OST HUBUNGAN KITA + 3-MODE AUDIO + MINI-PLAYER
    ============================================================================ */
-function renderSpread5Stub(spread) {
+const SYNTH_MELODIES = [
+  // 0: Warm & Nostalgic (C major pentatonic)
+  { bpm: 112, bass: [130.8, 130.8, 164.8, 146.8], lead: [523.2, 659.2, 587.3, 659.2, 784.0, 659.2, 587.3, 523.2] },
+  // 1: Cozy Night (Fmaj7 lo-fi)
+  { bpm: 92, bass: [174.6, 164.8, 146.8, 130.8], lead: [440.0, 523.2, 659.2, 587.3, 440.0, 392.0, 440.0, 523.2] },
+  // 2: Dreamy Acoustic (G major music box)
+  { bpm: 100, bass: [196.0, 146.8, 164.8, 130.8], lead: [587.3, 784.0, 739.9, 659.2, 587.3, 659.2, 493.8, 587.3] },
+  // 3: Playful Arcade Pop
+  { bpm: 132, bass: [130.8, 196.0, 220.0, 174.6], lead: [523.2, 659.2, 784.0, 1046.5, 784.0, 659.2, 880.0, 784.0] },
+  // 4: Hopeful Starlight Chiptune
+  { bpm: 108, bass: [146.8, 174.6, 196.0, 130.8], lead: [587.3, 698.4, 880.0, 784.0, 659.2, 784.0, 698.4, 587.3] }
+];
+
+const musicEngine = {
+  ctx: null,
+  gain: null,
+  filter: null,
+  analyser: null,
+  mediaEl: null,
+  mediaSrc: null,
+  mediaSrcUrl: "",
+  mediaNodeBound: false,
+  synthTimer: null,
+  synthStep: 0,
+  mode: "synth", // "audio" | "embed" | "synth"
+  ensureGraph() {
+    try {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+        this.filter = this.ctx.createBiquadFilter();
+        this.filter.type = "lowpass";
+        this.filter.frequency.value = 18000;
+        this.filter.Q.value = 1.2;
+        this.gain = this.ctx.createGain();
+        this.gain.gain.value = state.musicVolume;
+        this.analyser = this.ctx.createAnalyser();
+        this.analyser.fftSize = 64;
+        this.filter.connect(this.gain);
+        this.gain.connect(this.analyser);
+        this.analyser.connect(this.ctx.destination);
+      }
+      if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+      return this.ctx;
+    } catch (e) {
+      return null;
+    }
+  },
+  applyVolume(vol) {
+    state.musicVolume = Math.max(0, Math.min(1, vol));
+    try { if (this.gain && this.ctx) this.gain.gain.setTargetAtTime(state.musicVolume, this.ctx.currentTime, 0.03); } catch (e) {}
+    try { if (this.mediaEl) this.mediaEl.volume = this.mediaNodeBound ? 1 : state.musicVolume; } catch (e) {}
+  },
+  triggerLowpassSweep() {
+    try {
+      const ctx = this.ensureGraph();
+      if (!ctx || !this.filter) return;
+      const now = ctx.currentTime;
+      this.filter.frequency.cancelScheduledValues(now);
+      this.filter.frequency.setValueAtTime(320, now);
+      this.filter.frequency.exponentialRampToValueAtTime(18000, now + 0.45);
+    } catch (e) {}
+  },
+  stopAll() {
+    if (this.synthTimer) { clearInterval(this.synthTimer); this.synthTimer = null; }
+    try { if (this.mediaEl) this.mediaEl.pause(); } catch (e) {}
+  },
+  playSynthNote(freq, dur, type = "triangle", vol = 0.14) {
+    try {
+      const ctx = this.ensureGraph();
+      if (!ctx || !this.filter) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(g);
+      g.connect(this.filter);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    } catch (e) {}
+  },
+  startSynth(synthIdx = 0) {
+    this.stopAll();
+    this.mode = "synth";
+    this.ensureGraph();
+    const mel = SYNTH_MELODIES[Math.abs(Number(synthIdx || 0)) % SYNTH_MELODIES.length];
+    const stepMs = Math.round((60 / mel.bpm) * 500);
+    this.synthStep = 0;
+    const tick = () => {
+      if (!state.musicPlaying) return;
+      const i = this.synthStep++;
+      const lFreq = mel.lead[i % mel.lead.length];
+      this.playSynthNote(lFreq, stepMs / 1000 * 0.95, i % 2 === 0 ? "triangle" : "sine", 0.14);
+      if (i % 2 === 0) {
+        const bFreq = mel.bass[Math.floor(i / 2) % mel.bass.length];
+        this.playSynthNote(bFreq, stepMs / 1000 * 1.85, "sine", 0.09);
+      }
+      if (i % 4 === 0) this.playSynthNote(lFreq * 1.5, stepMs / 1000 * 0.45, "sine", 0.035);
+    };
+    tick();
+    this.synthTimer = setInterval(tick, stepMs);
+  },
+  startAudioUrl(url, fallbackSynthIdx = 0) {
+    this.stopAll();
+    this.mode = "audio";
+    try {
+      if (!this.mediaEl) {
+        this.mediaEl = document.createElement("audio");
+        this.mediaEl.crossOrigin = "anonymous";
+        this.mediaEl.loop = true;
+        this.mediaEl.preload = "auto";
+        this.mediaEl.style.display = "none";
+        document.body.appendChild(this.mediaEl);
+      }
+      if (this.mediaSrcUrl !== url) {
+        this.mediaEl.src = url;
+        this.mediaSrcUrl = url;
+      }
+      const ctx = this.ensureGraph();
+      if (ctx && !this.mediaNodeBound) {
+        try {
+          this.mediaSrc = ctx.createMediaElementSource(this.mediaEl);
+          this.mediaSrc.connect(this.filter);
+          this.mediaNodeBound = true;
+          this.mediaEl.volume = 1;
+        } catch (err) {
+          this.mediaEl.volume = state.musicVolume;
+        }
+      } else {
+        this.mediaEl.volume = this.mediaNodeBound ? 1 : state.musicVolume;
+      }
+      const p = this.mediaEl.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          showToast("Audio URL tidak bisa diputar — pakai mode musik retro!", "#F6CE68");
+          this.startSynth(fallbackSynthIdx);
+        });
+      }
+    } catch (e) {
+      this.startSynth(fallbackSynthIdx);
+    }
+  }
+};
+
+function getPlaylist() {
+  return Array.isArray(state.config.spread5?.playlist) && state.config.spread5.playlist.length
+    ? state.config.spread5.playlist
+    : window.DEFAULT_CONFIG.spread5.playlist;
+}
+function getActiveTrack() {
+  const list = getPlaylist();
+  return list.find(t => t.id === state.activeTrackId) || list[0];
+}
+function normalizeEmbedUrl(raw) {
+  const u = String(raw || "").trim();
+  if (!u) return "";
+  try {
+    const ytShort = u.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
+    if (ytShort) return `https://www.youtube.com/embed/${ytShort[1]}`;
+    const ytWatch = u.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
+    if (u.includes("youtube.com") && ytWatch) return `https://www.youtube.com/embed/${ytWatch[1]}`;
+    if (u.includes("open.spotify.com/") && !u.includes("/embed/")) {
+      return u.replace("open.spotify.com/", "open.spotify.com/embed/").split("?")[0];
+    }
+    if (/^https?:\/\//i.test(u)) return u;
+  } catch (e) {}
+  return "";
+}
+
+function selectAndPlayTrack(trackId, autoPlay = true) {
+  const list = getPlaylist();
+  const track = list.find(t => t.id === trackId) || list[0];
+  if (!track) return;
+  state.activeTrackId = track.id;
+  state.lastPlayedTrackId = track.id;
+  state.miniPlayerDismissed = false;
+  if (autoPlay) {
+    state.musicPlaying = true;
+    playSfx("legoClick");
+    musicEngine.triggerLowpassSweep();
+    if (track.audioUrl && track.audioUrl.trim()) {
+      musicEngine.startAudioUrl(track.audioUrl.trim(), track.synthIdx);
+    } else if (track.embedUrl && track.embedUrl.trim()) {
+      musicEngine.stopAll();
+      musicEngine.mode = "embed";
+    } else {
+      musicEngine.startSynth(track.synthIdx);
+    }
+  }
+  if (state.spread === 5) renderSpread();
+  updateMiniPlayerUI();
+}
+
+function toggleMusicPlayback() {
+  const track = getActiveTrack();
+  if (!track) return;
+  if (!state.activeTrackId) state.activeTrackId = track.id;
+  state.lastPlayedTrackId = track.id;
+  if (state.musicPlaying) {
+    state.musicPlaying = false;
+    musicEngine.stopAll();
+    playSfx("pop");
+  } else {
+    state.musicPlaying = true;
+    state.miniPlayerDismissed = false;
+    musicEngine.triggerLowpassSweep();
+    if (track.audioUrl && track.audioUrl.trim()) {
+      musicEngine.startAudioUrl(track.audioUrl.trim(), track.synthIdx);
+    } else if (track.embedUrl && track.embedUrl.trim()) {
+      musicEngine.stopAll();
+      musicEngine.mode = "embed";
+    } else {
+      musicEngine.startSynth(track.synthIdx);
+    }
+  }
+  syncSpread5VisualState();
+  updateMiniPlayerUI();
+}
+
+function stepMusicTrack(dir = 1) {
+  const list = getPlaylist();
+  const curIdx = Math.max(0, list.findIndex(t => t.id === (state.activeTrackId || list[0]?.id)));
+  const next = list[(curIdx + dir + list.length) % list.length];
+  if (next) selectAndPlayTrack(next.id, true);
+}
+
+function toggleFavoriteTrack(trackId) {
+  const id = trackId || getActiveTrack()?.id;
+  if (!id) return;
+  state.favoriteTrackId = state.favoriteTrackId === id ? "" : id;
+  saveState();
+  playSfx("chime");
+  const tr = getPlaylist().find(t => t.id === id);
+  showToast(state.favoriteTrackId ? `⭐ Favorit: ${tr?.title || "Lagu"}` : "Bintang favorit dilepas", "#F6CE68");
+  if (state.spread === 5) renderSpread();
+}
+
+function spawnMusicNoteParticles(e) {
+  const rect = e?.currentTarget?.getBoundingClientRect?.() || { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+  const syms = ["🎵", "🎶", "♥", "✨", "♪"];
+  for (let i = 0; i < 4; i++) {
+    const el = document.createElement("span");
+    el.className = "float-note font-bold text-xl";
+    el.textContent = syms[(state.noteClicks + i) % syms.length];
+    el.style.left = (rect.left + rect.width / 2 + (Math.random() - 0.5) * 32) + "px";
+    el.style.top = (rect.top + rect.height / 2 - 6) + "px";
+    el.style.setProperty("--nx", Math.round((Math.random() - 0.5) * 70) + "px");
+    el.style.color = ["#F6CE68", "#E85D52", "#87B8D4", "#7BA067"][i % 4];
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1100);
+  }
+}
+
+function handleSpeakerHeartClick(e) {
+  state.noteClicks++;
+  spawnMusicNoteParticles(e);
+  playSfx("pop");
+  const badge = document.getElementById("s5HeartCounter");
+  if (badge) badge.textContent = `${Math.min(state.noteClicks, 5)}/5`;
+  if (state.noteClicks >= 5) {
+    unlockStamp("s5", "Music Lover!", "🎵");
+  } else {
+    showToast(`🎵 Vibing! (${state.noteClicks}/5)`, "#F6CE68");
+  }
+}
+
+function svgCassetteTape(track, isActive = false, spinning = false) {
+  const bg = escAttr(track.color || "#F6CE68");
+  const rc = spinning ? "reel-spin" : "";
+  return `<svg viewBox="0 0 180 108" class="w-full h-auto block select-none pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="4" y="4" width="172" height="100" rx="10" fill="${bg}" stroke="#3D2E28" stroke-width="4"/>
+    <rect x="16" y="14" width="148" height="46" rx="5" fill="#FBF3DF" stroke="#3D2E28" stroke-width="2.5"/>
+    <line x1="22" y1="26" x2="158" y2="26" stroke="#E85D52" stroke-width="2" opacity="0.6"/>
+    <text x="24" y="23" font-family="Silkscreen,monospace" font-size="6.5" fill="#3D2E28">SIDE A • ${isActive ? "LOADED" : "OST"}</text>
+    <text x="90" y="45" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="14" fill="#3D2E28">${escHtml((track.title || "").slice(0, 22))}</text>
+    <rect x="40" y="54" width="100" height="24" rx="5" fill="#2B303A" stroke="#3D2E28" stroke-width="2.2"/>
+    <g class="${rc}" style="transform-origin:62px 66px;"><circle cx="62" cy="66" r="8" fill="#FBF3DF" stroke="#3D2E28" stroke-width="1.8"/><rect x="60.5" y="59" width="3" height="14" fill="#3D2E28"/><rect x="55" y="64.5" width="14" height="3" fill="#3D2E28"/></g>
+    <g class="${rc}" style="transform-origin:118px 66px;"><circle cx="118" cy="66" r="8" fill="#FBF3DF" stroke="#3D2E28" stroke-width="1.8"/><rect x="116.5" y="59" width="3" height="14" fill="#3D2E28"/><rect x="111" y="64.5" width="14" height="3" fill="#3D2E28"/></g>
+    <polygon points="30,104 42,84 138,84 150,104" fill="#3D2E28" opacity="0.22"/>
+    <circle cx="52" cy="94" r="3" fill="#3D2E28"/><circle cx="128" cy="94" r="3" fill="#3D2E28"/>
+  </svg>`;
+}
+
+function svgHeadphonesOverlay() {
+  return `<svg viewBox="0 0 110 56" class="w-16 h-8 absolute -top-2 left-1/2 -translate-x-1/2 pointer-events-none z-20" xmlns="http://www.w3.org/2000/svg">
+    <path d="M18 38 C18 6, 92 6, 92 38" fill="none" stroke="#3D2E28" stroke-width="7" stroke-linecap="round"/>
+    <path d="M18 38 C18 8, 92 8, 92 38" fill="none" stroke="#E85D52" stroke-width="3.5" stroke-linecap="round"/>
+    <rect x="8" y="28" width="14" height="22" rx="6" fill="#F6CE68" stroke="#3D2E28" stroke-width="3"/>
+    <rect x="88" y="28" width="14" height="22" rx="6" fill="#F6CE68" stroke="#3D2E28" stroke-width="3"/>
+  </svg>`;
+}
+
+function syncSpread5VisualState() {
+  const playBtn = document.getElementById("s5PlayBtn");
+  if (playBtn) playBtn.textContent = state.musicPlaying ? "⏸ PAUSE" : "▶ PLAY";
+  document.querySelectorAll(".s5-bob-target").forEach(el => el.classList.toggle("head-bob", state.musicPlaying));
+  document.querySelectorAll(".s5-spk-target").forEach(el => el.classList.toggle("speaker-pump", state.musicPlaying));
+  document.querySelectorAll(".s5-reel-spin").forEach(el => el.classList.toggle("reel-spin", state.musicPlaying));
+}
+
+function renderSpread5(spread) {
+  const list = getPlaylist();
+  const track = getActiveTrack();
+  const isFav = state.favoriteTrackId === track.id;
+  const hasEmbed = !!(track.embedUrl && normalizeEmbedUrl(track.embedUrl));
+  const embedSrc = hasEmbed ? normalizeEmbedUrl(track.embedUrl) : "";
+  const knobDeg = Math.round(-135 + state.musicVolume * 270);
+
   spread.innerHTML = `
-    <!-- [ANTIGRAVITY PHASE 2: SPREAD 5 MOUNT POINT] -->
-    <div id="spread-5-mount" class="col-span-full flex flex-col items-center justify-center p-8 text-center min-h-[580px]" style="background:linear-gradient(160deg,#FBF3DF 0%,#EFE2C4 100%);">
-      <span class="font-pixel text-[9px] px-3 py-1 rounded-lg bg-[#F6CE68] border-2 border-[#3D2E28] mb-3">TAHAP 2 • SIAP DIISI ANTIGRAVITY</span>
-      <div class="text-6xl mb-2">📼 🎧</div>
-      <h2 class="font-ui font-bold text-2xl text-[#3D2E28]">Mixtape Lounge: OST Hubungan Kita</h2>
-      <div class="flex flex-wrap justify-center gap-2 mt-3 font-pixel text-[8px]">
-        <span id="mixtape-rack" class="px-2.5 py-1 rounded bg-white border border-[#3D2E28]">#mixtape-rack</span>
-        <span id="cassette-deck" class="px-2.5 py-1 rounded bg-white border border-[#3D2E28]">#cassette-deck</span>
-        <span id="volume-knob" class="px-2.5 py-1 rounded bg-white border border-[#3D2E28]">#volume-knob</span>
+    <div id="spread-5-mount" class="col-span-full grid grid-cols-1 md:grid-cols-2 min-h-[610px]">
+      <!-- LEFT: RETRO MIXTAPE RACK -->
+      <div class="page-pane page-left flex flex-col justify-between gap-3" style="background:linear-gradient(160deg,#FBF3DF 0%,#EFE0BE 100%);">
+        <div class="flex items-center justify-between popup-layer">
+          <span class="font-pixel text-[9px] px-2.5 py-1 rounded-lg bg-[#E85D52] text-[#FBF3DF] border-2 border-[#3D2E28]">LVL 4 • MIXTAPE</span>
+          <span class="font-hand text-xl font-bold text-[#3D2E28]">OST Hubungan Kita</span>
+        </div>
+
+        <div id="mixtape-rack" class="flex-1 bg-[#B98B5E] border-4 border-[#3D2E28] rounded-2xl p-3 shadow-inner space-y-2.5 popup-layer relative">
+          <div class="font-pixel text-[7.5px] text-[#FFF6DC] text-center bg-[#5C3D26] rounded-lg py-1 border border-[#3D2E28]">
+            DRAG KASET KE PEMUTAR KANAN • ATAU KLIK LANGSUNG
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${list.map(t => {
+              const active = t.id === track.id;
+              const fav = t.id === state.favoriteTrackId;
+              return `
+                <div class="s5-cassette-drag drag-item relative rounded-xl p-1.5 border-2 transition cursor-pointer ${active ? 'bg-[#FFF6DC] border-[#E85D52] ring-2 ring-[#F6CE68]' : 'bg-[#EADBC0] border-[#3D2E28] hover:scale-[1.02]'}" data-track-id="${escAttr(t.id)}" onclick="selectAndPlayTrack('${escAttr(t.id)}', true)">
+                  ${fav ? `<span class="absolute -top-2 -right-2 z-20 w-6 h-6 rounded-full bg-[#F6CE68] border-2 border-[#3D2E28] flex items-center justify-center text-xs shadow">★</span>` : ""}
+                  ${svgCassetteTape(t, active, active && state.musicPlaying)}
+                  <div class="flex items-center justify-between mt-1 px-0.5">
+                    <span class="font-pixel text-[6.5px] text-[#3D2E28] truncate max-w-[115px]">${escHtml(t.moodLabel)}</span>
+                    <span class="font-pixel text-[6.5px] text-[#6B8BA4]">${t.audioUrl ? "MP3" : (t.embedUrl ? "EMBED" : "SYNTH")}</span>
+                  </div>
+                </div>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 bg-[#FFF6DC] border-2 border-[#3D2E28] rounded-xl px-3 py-2 popup-layer">
+          <div class="text-[11px] font-semibold text-[#3D2E28] leading-snug">
+            <span class="font-pixel text-[7.5px] text-[#E85D52] block">MODE AUDIO OTOMATIS</span>
+            ${track.audioUrl ? "🔊 File Audio / URL aktif (lowpass sweep!)" : (hasEmbed ? "🌐 Spotify/YouTube embed aktif" : "🎶 Synth Retro Kotak Musik siap diputar!")}
+          </div>
+          <button type="button" onclick="toggleFavoriteTrack('${escAttr(track.id)}')" class="stud-btn ${isFav ? 'bg-[#F6CE68]' : 'bg-white'} text-[#3D2E28] px-2.5 py-1.5 rounded-lg font-pixel text-[7.5px] shrink-0">${isFav ? "★ FAV" : "☆ FAV"}</button>
+        </div>
       </div>
-      <button disabled class="mt-4 px-4 py-2 rounded-xl border-2 border-[#3D2E28] bg-[#DCD4C0] font-pixel text-[8px] opacity-70">Stamp 5/7 • Segera hadir di Tahap 2</button>
+
+      <!-- RIGHT: RETRO CASSETTE DECK, LEGO DUO, LCD & VOLUME KNOB -->
+      <div class="page-pane page-right flex flex-col justify-between gap-2.5" style="background:linear-gradient(160deg,#D8E4EC 0%,#C0CFD9 100%);">
+        <!-- LEGO Duo with Headphones nodding to the beat -->
+        <div class="flex items-end justify-center gap-4 sm:gap-8 pt-1 popup-layer">
+          <div class="relative s5-bob-target ${state.musicPlaying ? 'head-bob' : ''}">
+            ${svgHeadphonesOverlay()}
+            <div class="sticker">${getLegoCewekSvg({ size: 84, expr: state.musicPlaying ? "wink" : "happy" })}</div>
+          </div>
+          <button type="button" onclick="handleSpeakerHeartClick(event)" class="stud-btn bg-[#E85D52] text-[#FBF3DF] px-3 py-2 rounded-2xl flex flex-col items-center justify-center mb-3 s5-spk-target ${state.musicPlaying ? 'speaker-pump' : ''}" title="Klik 5x untuk stamp Music Lover!">
+            <span class="text-2xl leading-none">🎵</span>
+            <span class="font-pixel text-[6.5px] mt-0.5">HATI <span id="s5HeartCounter">${Math.min(state.noteClicks, 5)}/5</span></span>
+          </button>
+          <div class="relative s5-bob-target ${state.musicPlaying ? 'head-bob' : ''}">
+            ${svgHeadphonesOverlay()}
+            <div class="sticker">${getLegoCowokSvg({ size: 84, expr: state.musicPlaying ? "wink" : "happy" })}</div>
+          </div>
+        </div>
+
+        <!-- Cassette Deck Body -->
+        <div id="cassette-deck" class="bg-[#4E5663] border-4 border-[#3D2E28] rounded-2xl p-3 shadow-2xl space-y-2.5 transition-all popup-layer">
+          <!-- Deck Door + Speakers + Equalizer -->
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <div class="col-span-2 hidden sm:flex flex-col items-center justify-center h-24 rounded-xl bg-[#2B303A] border-2 border-[#3D2E28] s5-spk-target ${state.musicPlaying ? 'speaker-pump' : ''}">
+              <div class="w-10 h-10 rounded-full border-4 border-[#F6CE68] bg-[#16191F] flex items-center justify-center"><div class="w-3.5 h-3.5 rounded-full bg-[#4E5663]"></div></div>
+            </div>
+            <div class="col-span-12 sm:col-span-8 bg-[#2B303A] border-2 border-[#3D2E28] rounded-xl p-2 relative overflow-hidden">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-pixel text-[6.5px] text-[#F6CE68]">● DECK SLOT</span>
+                <span class="font-pixel text-[6.5px] text-[#98E2B0]">${state.musicPlaying ? "PLAYING" : "READY"}</span>
+              </div>
+              <div class="max-w-[180px] mx-auto">${svgCassetteTape(track, true, state.musicPlaying)}</div>
+              <div class="mt-1.5 flex items-end justify-center gap-1 h-6 bg-[#181B22] rounded px-2 py-1 border border-[#4E5663]">
+                ${Array.from({ length: 12 }).map((_, i) => `<div class="s5-eq-bar eq-bar w-2 rounded-t-sm" style="height:4px;background:${i % 3 === 0 ? '#E85D52' : (i % 2 === 0 ? '#F6CE68' : '#7BA067')}"></div>`).join("")}
+              </div>
+            </div>
+            <div class="col-span-2 hidden sm:flex flex-col items-center justify-center h-24 rounded-xl bg-[#2B303A] border-2 border-[#3D2E28] s5-spk-target ${state.musicPlaying ? 'speaker-pump' : ''}">
+              <div class="w-10 h-10 rounded-full border-4 border-[#F6CE68] bg-[#16191F] flex items-center justify-center"><div class="w-3.5 h-3.5 rounded-full bg-[#4E5663]"></div></div>
+            </div>
+          </div>
+
+          <!-- Game Boy Style LCD -->
+          <div class="lcd-screen lcd-scanlines rounded-xl p-2.5">
+            <div class="flex items-center justify-between gap-2 border-b border-[#2A3A28]/30 pb-1">
+              <div class="font-pixel text-[8px] truncate">${escHtml(track.title)}</div>
+              <span class="font-pixel text-[6.5px] shrink-0">${escHtml(track.artist)}</span>
+            </div>
+            <p class="font-hand text-lg font-bold leading-snug mt-1">"${escHtml(track.lyric)}"</p>
+            <p class="text-[11px] opacity-85 leading-snug mt-0.5">📝 ${escHtml(track.memoryNote)}</p>
+          </div>
+
+          ${hasEmbed ? `<div class="rounded-xl border-2 border-[#3D2E28] overflow-hidden bg-[#1D1F22]"><iframe src="${escAttr(embedSrc)}" title="${escAttr(track.title)}" class="w-full h-24 sm:h-28 border-0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>` : ""}
+
+          <!-- Controls & Real Rotary Volume Knob -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-[#3A404B] border-2 border-[#3D2E28] rounded-xl p-2">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="stepMusicTrack(-1)" class="stud-btn bg-[#FBF3DF] text-[#3D2E28] px-2.5 py-2 rounded-lg font-pixel text-[8.5px]" aria-label="Lagu sebelumnya">⏮</button>
+              <button type="button" id="s5PlayBtn" onclick="toggleMusicPlayback()" class="stud-btn bg-[#F6CE68] text-[#3D2E28] px-3.5 py-2 rounded-lg font-pixel text-[8.5px] min-w-[88px]">${state.musicPlaying ? "⏸ PAUSE" : "▶ PLAY"}</button>
+              <button type="button" onclick="stepMusicTrack(1)" class="stud-btn bg-[#FBF3DF] text-[#3D2E28] px-2.5 py-2 rounded-lg font-pixel text-[8.5px]" aria-label="Lagu berikutnya">⏭</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="text-right">
+                <div class="font-pixel text-[6.5px] text-[#E6DEC8]">VOL</div>
+                <div id="s5VolLabel" class="font-pixel text-[8px] text-[#F6CE68]">${Math.round(state.musicVolume * 100)}%</div>
+              </div>
+              <div id="volume-knob" class="w-12 h-12 rounded-full bg-[#FBF3DF] border-[3px] border-[#3D2E28] shadow-lg relative cursor-grab active:cursor-grabbing touch-none select-none" title="Putar untuk mengatur volume">
+                <div id="s5KnobDial" class="w-full h-full relative" style="transform:rotate(${knobDeg}deg)">
+                  <div class="w-2 h-4 bg-[#E85D52] rounded-full absolute top-1 left-1/2 -translate-x-1/2 border border-[#3D2E28]"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  setTimeout(() => {
+    initSpread5Draggables();
+    initVolumeKnob();
+    initEqualizerLoop();
+  }, 40);
+}
+
+function initSpread5Draggables() {
+  if (!window.gsap || !window.Draggable || state.spread !== 5) return;
+  try {
+    gsap.registerPlugin(Draggable);
+    const deck = document.getElementById("cassette-deck");
+    Draggable.create(".s5-cassette-drag", {
+      type: "x,y",
+      minimumMovement: 8,
+      onDragStart() {
+        this.target.style.zIndex = 50;
+      },
+      onDrag() {
+        if (!deck) return;
+        const a = this.target.getBoundingClientRect(), b = deck.getBoundingClientRect();
+        const over = !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+        deck.classList.toggle("dropzone-hot", over);
+      },
+      onRelease() {
+        if (deck) deck.classList.remove("dropzone-hot");
+        const id = this.target.dataset.trackId;
+        if (deck && id) {
+          const a = this.target.getBoundingClientRect(), b = deck.getBoundingClientRect();
+          const over = !(a.right < b.left || a.left > b.right || a.bottom < b.top || a.top > b.bottom);
+          if (over) {
+            selectAndPlayTrack(id, true);
+            return;
+          }
+        }
+        gsap.to(this.target, { x: 0, y: 0, duration: 0.28, ease: "back.out(1.6)", clearProps: "zIndex" });
+      }
+    });
+  } catch (e) {}
+}
+
+function initVolumeKnob() {
+  const knob = document.getElementById("volume-knob");
+  const dial = document.getElementById("s5KnobDial");
+  const label = document.getElementById("s5VolLabel");
+  if (!knob) return;
+  let dragging = false;
+  const applyPointer = e => {
+    const rect = knob.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const px = e.touches ? e.touches[0].clientX : e.clientX;
+    const py = e.touches ? e.touches[0].clientY : e.clientY;
+    let deg = Math.atan2(py - cy, px - cx) * (180 / Math.PI) + 90;
+    if (deg > 180) deg -= 360;
+    deg = Math.max(-135, Math.min(135, deg));
+    const vol = (deg + 135) / 270;
+    musicEngine.applyVolume(vol);
+    if (dial) dial.style.transform = `rotate(${Math.round(deg)}deg)`;
+    if (label) label.textContent = `${Math.round(vol * 100)}%`;
+  };
+  knob.onpointerdown = e => { dragging = true; knob.setPointerCapture?.(e.pointerId); applyPointer(e); };
+  knob.onpointermove = e => { if (dragging) applyPointer(e); };
+  knob.onpointerup = () => { dragging = false; };
+  knob.onpointercancel = () => { dragging = false; };
+  knob.onclick = e => {
+    if (e.detail === 0) {
+      const next = state.musicVolume >= 0.9 ? 0.25 : state.musicVolume + 0.25;
+      musicEngine.applyVolume(next);
+      if (dial) dial.style.transform = `rotate(${Math.round(-135 + next * 270)}deg)`;
+      if (label) label.textContent = `${Math.round(next * 100)}%`;
+    }
+  };
+}
+
+function initEqualizerLoop() {
+  const freqData = new Uint8Array(32);
+  let phase = 0;
+  function tick() {
+    if (state.spread !== 5) return;
+    const bars = document.querySelectorAll(".s5-eq-bar");
+    if (!bars.length) return;
+    phase += 0.22;
+    let hasSignal = false;
+    try {
+      if (state.musicPlaying && musicEngine.analyser) {
+        musicEngine.analyser.getByteFrequencyData(freqData);
+        hasSignal = freqData.some(v => v > 4);
+      }
+    } catch (e) {}
+    bars.forEach((b, idx) => {
+      let h = 4;
+      if (state.musicPlaying) {
+        if (hasSignal) {
+          h = Math.max(4, Math.min(20, Math.round((freqData[idx % freqData.length] / 255) * 20)));
+        } else {
+          h = Math.max(4, Math.round(7 + Math.sin(phase + idx * 0.8) * 6 + Math.cos(phase * 1.4 - idx) * 4));
+        }
+      }
+      b.style.height = h + "px";
+    });
+    activeRafs.push(requestAnimationFrame(tick));
+  }
+  tick();
+}
+
+function updateMiniPlayerUI() {
+  const mount = document.getElementById("phase2-mini-player-mount");
+  if (!mount) return;
+  const shouldShow = state.spread !== 5 && (state.musicPlaying || !!state.activeTrackId) && !state.miniPlayerDismissed;
+  if (!shouldShow) { mount.innerHTML = ""; return; }
+  const track = getActiveTrack();
+  mount.innerHTML = `
+    <div class="mini-player-bar bg-[#2B303A]/95 backdrop-blur border-[3px] border-[#3D2E28] rounded-2xl px-3 py-2 shadow-2xl flex items-center gap-2.5 text-[#FBF3DF]">
+      <button type="button" onclick="window.BookAPI.goToSpread(5)" class="w-10 h-10 rounded-xl border-2 border-[#F6CE68] flex items-center justify-center shrink-0 ${state.musicPlaying ? 'reel-spin' : ''}" style="background:${escAttr(track.color || '#F6CE68')}" title="Buka Lembar 5 Mixtape">
+        <span class="text-lg leading-none">📼</span>
+      </button>
+      <div class="flex-1 min-w-0 cursor-pointer" onclick="window.BookAPI.goToSpread(5)">
+        <div class="font-pixel text-[6.5px] text-[#F6CE68] leading-none mb-0.5">${state.musicPlaying ? "♪ NOW PLAYING" : "❚❚ PAUSED"}</div>
+        <div class="font-ui font-bold text-xs truncate">${escHtml(track.title)}</div>
+      </div>
+      <button type="button" onclick="toggleMusicPlayback()" class="stud-btn bg-[#F6CE68] text-[#3D2E28] w-8 h-8 rounded-lg font-pixel text-[9px] shrink-0">${state.musicPlaying ? "⏸" : "▶"}</button>
+      <button type="button" onclick="stepMusicTrack(1)" class="stud-btn bg-[#FBF3DF] text-[#3D2E28] w-8 h-8 rounded-lg font-pixel text-[9px] shrink-0">⏭</button>
+      <button type="button" onclick="state.miniPlayerDismissed=true;updateMiniPlayerUI();" class="stud-btn bg-[#E85D52] text-white w-8 h-8 rounded-lg font-pixel text-[9px] shrink-0" title="Tutup mini-player">×</button>
     </div>`;
 }
-function renderSpread6Stub(spread) {
-  spread.innerHTML = `
-    <!-- [ANTIGRAVITY PHASE 2: SPREAD 6 MOUNT POINT] -->
-    <div id="spread-6-mount" class="col-span-full flex flex-col items-center justify-center p-8 text-center min-h-[580px] text-[#FBF3DF]" style="background:#5D7E9A;">
-      <span class="font-pixel text-[9px] px-3 py-1 rounded-lg bg-[#E85D52] border-2 border-[#3D2E28] mb-3">TAHAP 2 • SIAP DIISI ANTIGRAVITY</span>
-      <div class="text-6xl mb-2">💌 🎰</div>
-      <h2 class="font-ui font-bold text-2xl">Surat, 5 Hal Tentangmu & Gacha Kupon</h2>
-      <div class="flex flex-wrap justify-center gap-2 mt-3 font-pixel text-[8px] text-[#3D2E28]">
-        <span id="letter-envelope" class="px-2.5 py-1 rounded bg-[#FBF3DF] border border-[#3D2E28]">#letter-envelope</span>
-        <span id="love-cards-deck" class="px-2.5 py-1 rounded bg-[#FBF3DF] border border-[#3D2E28]">#love-cards-deck</span>
-        <span id="gacha-machine" class="px-2.5 py-1 rounded bg-[#FBF3DF] border border-[#3D2E28]">#gacha-machine</span>
-      </div>
-      <button disabled class="mt-4 px-4 py-2 rounded-xl border-2 border-[#3D2E28] bg-[#A3B8C8] text-[#3D2E28] font-pixel text-[8px] opacity-80">Stamp 6/7 • Segera hadir di Tahap 2</button>
-    </div>`;
+/* ============================================================================
+   SPREAD 6 — DENIM LETTER, 5 THINGS I LOVE & MATTER.JS GACHA MACHINE
+   ============================================================================ */
+function getLoveReasons() {
+  return Array.isArray(state.config.spread6?.loveReasons) && state.config.spread6.loveReasons.length
+    ? state.config.spread6.loveReasons
+    : window.DEFAULT_CONFIG.spread6.loveReasons;
 }
-function renderSpread7Stub(spread) {
+function getGachaCoupons() {
+  return Array.isArray(state.config.spread6?.gachaCoupons) && state.config.spread6.gachaCoupons.length
+    ? state.config.spread6.gachaCoupons
+    : window.DEFAULT_CONFIG.spread6.gachaCoupons;
+}
+
+function renderSpread6(spread) {
+  const s6 = state.config.spread6 || window.DEFAULT_CONFIG.spread6;
+  const reasons = getLoveReasons();
+  const curReason = reasons[state.loveCardIdx % reasons.length] || reasons[0];
+  const coupons = getGachaCoupons();
+  const claimedCount = state.claimedCoupons.length;
+  const stampInner = s6.stampPhoto
+    ? `<img src="${escAttr(s6.stampPhoto)}" alt="${escAttr(s6.stampCaption || 'Perangko Kita')}" class="w-full h-full object-cover" />`
+    : `<div class="w-full h-full flex items-end justify-center gap-0.5 bg-[#F4E3C1] pt-1">${getLegoCewekSvg({ size: 36, dieCut: false })}${getLegoCowokSvg({ size: 36, dieCut: false, expr: "wink" })}</div>`;
+
   spread.innerHTML = `
-    <!-- [ANTIGRAVITY PHASE 2: SPREAD 7 MOUNT POINT] -->
-    <div id="spread-7-mount" class="col-span-full flex flex-col items-center justify-center p-8 text-center min-h-[580px] text-[#FBF3DF]" style="background:linear-gradient(180deg,#171D36 0%,#3B3463 100%);">
-      <span class="font-pixel text-[9px] px-3 py-1 rounded-lg bg-[#F6CE68] text-[#3D2E28] border-2 border-[#3D2E28] mb-3">TAHAP 2 • SIAP DIISI ANTIGRAVITY</span>
-      <div class="text-6xl mb-2">🏮 🏆</div>
-      <h2 class="font-ui font-bold text-2xl">Wishlist 2027, Lentera & Ending</h2>
-      <div class="flex flex-wrap justify-center gap-2 mt-3 font-pixel text-[8px] text-[#F6CE68]">
-        <span id="quest-board-2027" class="px-2.5 py-1 rounded bg-[#232544] border border-[#F6CE68]">#quest-board-2027</span>
-        <span id="lantern-canvas" class="px-2.5 py-1 rounded bg-[#232544] border border-[#F6CE68]">#lantern-canvas</span>
-        <span id="ending-certificate" class="px-2.5 py-1 rounded bg-[#232544] border border-[#F6CE68]">#ending-certificate</span>
+    <div id="spread-6-mount" class="col-span-full grid grid-cols-1 md:grid-cols-2 min-h-[610px] denim-bg text-[#FBF3DF]">
+      <!-- LEFT: POSTAGE STAMP, PATCH, 3D ENVELOPE & BIG BUTTON COMBO -->
+      <div class="page-pane page-left flex flex-col justify-between gap-3">
+        <div class="denim-stitch rounded-2xl p-3 flex-1 flex flex-col justify-between gap-3 relative">
+          <!-- Top Row: Serrated Postage Stamp + Fabric Star Patch -->
+          <div class="flex items-start justify-between gap-2 popup-layer">
+            <div class="postage-stamp w-24 -rotate-3 shrink-0">
+              <div class="w-full h-[76px] overflow-hidden border border-[#3D2E28]/60">${stampInner}</div>
+              <div class="font-hand text-[11px] font-bold text-[#3D2E28] text-center leading-tight mt-0.5 truncate">${escHtml(s6.stampCaption || "Partner Terbaik")}</div>
+            </div>
+            <div class="flex flex-col items-end gap-1.5">
+              <span class="font-pixel text-[8px] px-2.5 py-1 rounded-lg bg-[#E85D52] text-[#FBF3DF] border-2 border-[#3D2E28]">LVL 5 • SURAT</span>
+              <div class="bg-[#F6CE68] text-[#3D2E28] border-2 border-dashed border-[#3D2E28] rounded-xl px-2.5 py-1 shadow rotate-2 font-pixel text-[7.5px]">
+                ★ ${escHtml(state.config.cewekName)} ♥ ${escHtml(state.config.cowokName)}
+              </div>
+            </div>
+          </div>
+
+          <!-- 3D Wax-Sealed Envelope with Green Pushpin -->
+          <div id="letter-envelope" class="relative my-1 mx-auto w-full max-w-[330px] popup-layer">
+            <!-- Green Pushpin -->
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center pointer-events-none">
+              <div class="w-7 h-7 rounded-full bg-[#7BA067] border-2 border-[#3D2E28] shadow-md flex items-center justify-center"><div class="w-2.5 h-2.5 rounded-full bg-[#B9D8A7]"></div></div>
+              <div class="w-1 h-2 bg-[#4A3121]"></div>
+            </div>
+            <button type="button" onclick="openLoveLetterPopup()" class="w-full text-left relative bg-[#F2E2C4] border-[3px] border-[#3D2E28] rounded-2xl shadow-2xl overflow-hidden hover:scale-[1.015] transition-transform cursor-pointer group" style="min-height:190px;">
+              <!-- Envelope Flap -->
+              <svg viewBox="0 0 320 110" class="w-full block relative z-10" preserveAspectRatio="none">
+                <polygon points="0,0 160,96 320,0" fill="#E6D2AE" stroke="#3D2E28" stroke-width="4" stroke-linejoin="round"/>
+              </svg>
+              <!-- Red Wax Seal -->
+              <div class="w-14 h-14 rounded-full bg-[#B83232] border-[3px] border-[#6E1616] shadow-xl flex items-center justify-center absolute top-[54px] left-1/2 -translate-x-1/2 z-20 group-hover:scale-110 transition-transform">
+                <span class="text-2xl text-[#F6CE68]">♥</span>
+              </div>
+              <div class="px-4 pb-4 pt-6 text-center text-[#3D2E28]">
+                <div class="font-hand text-2xl font-bold leading-tight">${escHtml(s6.letterTitle || "Halo Sayang,")}</div>
+                <div class="font-pixel text-[7.5px] text-[#B83232] mt-1">
+                  ${state.letterOpened ? "✓ SUDAH DIBUKA • KLIK BACA LAGI" : "KLIK SEGEL LILIN UNTUK MEMBUKA"}
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Denim Pocket & Big Button Combo (s6) -->
+          <div class="bg-[#476680] border-2 border-dashed border-[#F6CE68]/70 rounded-b-[28px] rounded-t-xl p-3 flex items-center justify-between gap-3 popup-layer">
+            <div class="min-w-0">
+              <div class="font-pixel text-[7.5px] text-[#F6CE68]">KANCING KOMBO SAYANG</div>
+              <div id="s6ComboBadge" class="font-hand text-xl font-bold text-[#FBF3DF] leading-tight">
+                ${state.buttonComboBest >= 7 ? `Best: x${state.buttonComboBest} • OVERLOAD! ♥` : (state.buttonComboNow > 0 ? `Combo x${state.buttonComboNow}!` : "Klik cepat kancing besar!")}
+              </div>
+            </div>
+            <button type="button" id="s6BigButton" onclick="handleBigButtonCombo(event)" class="w-16 h-16 rounded-full bg-[#E85D52] border-4 border-[#3D2E28] shadow-xl shrink-0 flex items-center justify-center cursor-pointer active:scale-90 transition-transform relative" title="Klik cepat untuk combo Overload Sayang!">
+              <div class="w-10 h-10 rounded-full border-2 border-[#B83232] bg-[#F07A70] grid grid-cols-2 gap-1.5 p-2.5 place-items-center">
+                <span class="w-2 h-2 rounded-full bg-[#3D2E28]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#3D2E28]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#3D2E28]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#3D2E28]"></span>
+              </div>
+            </button>
+          </div>
+        </div>
       </div>
-      <button disabled class="mt-4 px-4 py-2 rounded-xl border-2 border-[#F6CE68] bg-[#2D2A50] text-[#F6CE68] font-pixel text-[8px] opacity-80">Stamp 7/7 • Segera hadir di Tahap 2</button>
+
+      <!-- RIGHT: 5 LOVE CARDS (TOP) & MATTER.JS GACHA MACHINE (BOTTOM) -->
+      <div class="page-pane page-right flex flex-col justify-between gap-3">
+        <!-- TOP: 5 THINGS I LOVE ABOUT YOU -->
+        <div id="love-cards-deck" class="denim-stitch rounded-2xl p-3 bg-[#4F6F8A]/60 popup-layer relative">
+          <div class="flex items-center justify-between mb-2">
+            <span id="s6ReasonCounter" class="font-pixel text-[8px] text-[#F6CE68]">5 HAL TENTANGMU (${(state.loveCardIdx % reasons.length) + 1}/${reasons.length})</span>
+            <div class="flex gap-1">
+              <button type="button" onclick="shiftLoveCard(-1)" class="stud-btn bg-[#FBF3DF] text-[#3D2E28] px-2 py-0.5 rounded font-pixel text-[8px]">←</button>
+              <button type="button" onclick="shiftLoveCard(1)" class="stud-btn bg-[#F6CE68] text-[#3D2E28] px-2 py-0.5 rounded font-pixel text-[8px]">→</button>
+            </div>
+          </div>
+
+          <div class="relative flex items-center gap-3">
+            <!-- Red Paperclip -->
+            <svg viewBox="0 0 24 44" class="w-5 h-9 absolute -top-4 left-4 z-30 pointer-events-none drop-shadow">
+              <path d="M16 10 L16 32 C16 38 6 38 6 32 L6 8 C6 3 14 3 14 8 L14 28 C14 31 10 31 10 28 L10 12" fill="none" stroke="#E85D52" stroke-width="3.2" stroke-linecap="round"/>
+            </svg>
+            <div id="loveCardActive" class="drag-item flex-1 bg-white text-[#3D2E28] border-[3px] border-[#3D2E28] rounded-xl p-3 shadow-xl min-h-[112px] flex flex-col justify-between cursor-grab relative z-20" onclick="shiftLoveCard(1)">
+              <div class="flex items-center justify-between">
+                <span id="s6ReasonNum" class="font-pixel text-[8px] px-2 py-0.5 rounded bg-[#E85D52] text-white">#${escHtml(curReason.num || String((state.loveCardIdx % reasons.length) + 1).padStart(2, "0"))}</span>
+                <span class="font-pixel text-[7px] text-[#6B8BA4]">SWIPE / KLIK →</span>
+              </div>
+              <div class="mt-1">
+                <div id="s6ReasonTitle" class="font-ui font-bold text-base leading-tight">${escHtml(curReason.title)}</div>
+                <p id="s6ReasonDesc" class="font-hand text-lg font-bold text-[#4A3B34] leading-snug mt-0.5">${escHtml(curReason.desc)}</p>
+              </div>
+            </div>
+            <div class="hidden sm:flex flex-col items-center shrink-0">
+              <div class="sticker" id="s6ReasonLego">${getLegoCowokSvg({ size: 68, expr: curReason.expr || "happy" })}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM: MATTER.JS CAPSULE GACHA MACHINE -->
+        <div id="gacha-machine" class="denim-stitch rounded-2xl p-3 bg-[#FBF3DF] text-[#3D2E28] flex-1 flex flex-col justify-between gap-2 popup-layer">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-pixel text-[8.5px] text-[#E85D52]">🎰 GACHA KUPON 2027</span>
+            <button type="button" onclick="openClaimedCouponsPopup()" class="stud-btn bg-[#F6CE68] text-[#3D2E28] px-2 py-0.5 rounded-lg font-pixel text-[7.5px]">
+              KUPON: ${claimedCount}/${coupons.length}
+            </button>
+          </div>
+
+          <div class="grid grid-cols-12 gap-2.5 items-stretch flex-1">
+            <!-- Glass Chamber -->
+            <div id="gachaChamber" class="col-span-8 relative rounded-2xl border-4 border-[#3D2E28] bg-[#DCEEF7] overflow-hidden shadow-inner min-h-[168px]">
+              <div class="absolute top-1.5 left-2 w-10 h-3 bg-white/55 rounded-full -rotate-12 pointer-events-none z-20"></div>
+              <div id="gachaCapsulesLayer" class="absolute inset-0"></div>
+            </div>
+
+            <!-- Lever + Dispenser -->
+            <div class="col-span-4 flex flex-col justify-between items-center bg-[#EFE0BE] border-[3px] border-[#3D2E28] rounded-2xl p-2">
+              <div class="font-pixel text-[6.5px] text-center text-[#3D2E28]">TARIK TUAS</div>
+              <div class="relative w-12 h-20 flex items-center justify-center">
+                <div class="w-2.5 h-16 bg-[#3D2E28] rounded-full"></div>
+                <div id="gachaLeverHandle" class="drag-item absolute top-1 w-10 h-10 rounded-full bg-[#E85D52] border-[3px] border-[#3D2E28] shadow-lg flex items-center justify-center font-pixel text-[8px] text-white cursor-grab" title="Tarik ke bawah!">↓</div>
+              </div>
+              <button type="button" onclick="spinGachaMachine()" class="w-full stud-btn bg-[#7BA067] text-white py-1.5 rounded-lg font-pixel text-[7.5px]">PUTAR!</button>
+            </div>
+          </div>
+
+          <!-- Dispenser Tray -->
+          <div class="bg-[#3D2E28] rounded-xl px-3 py-2 flex items-center justify-between gap-2 min-h-[48px]">
+            <span class="font-pixel text-[7px] text-[#F6CE68]">BAKI KAPSUL:</span>
+            <div id="gachaTraySlot" class="flex items-center justify-end flex-1">
+              ${state.dispensedCoupon ? renderGachaTrayCapsuleHtml(state.dispensedCoupon) : `<span class="font-pixel text-[6.5px] text-[#E6DEC8]/70">Belum ada kapsul keluar</span>`}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>`;
+
+  setTimeout(() => {
+    initSpread6LoveDrag();
+    initGachaLeverDrag();
+    initGachaPhysics();
+  }, 45);
+}
+
+function renderGachaTrayCapsuleHtml(cp) {
+  return `<button type="button" onclick="openCouponPopup('${escAttr(cp.id)}')" class="capsule-drop-in flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-[#FBF3DF] shadow-lg cursor-pointer hover:scale-105 transition" style="background:${escAttr(cp.color || '#F6CE68')}">
+    <span class="w-3.5 h-3.5 rounded-full bg-white/85 border border-[#3D2E28] shrink-0"></span>
+    <span class="font-pixel text-[7px] text-[#3D2E28] truncate max-w-[140px]">BUKA: ${escHtml(cp.title)}</span>
+  </button>`;
+}
+
+function openLoveLetterPopup() {
+  const s6 = state.config.spread6 || window.DEFAULT_CONFIG.spread6;
+  const fullBody = String(s6.letterBody || window.DEFAULT_CONFIG.spread6.letterBody);
+  state.letterOpened = true;
+  saveState();
+  if (letterTypeTimer) { clearInterval(letterTypeTimer); letterTypeTimer = null; }
+
+  const html = `
+    <div class="space-y-3">
+      <div class="relative mx-auto max-w-md pt-6">
+        <div class="relative bg-[#E6D2AE] border-[3px] border-[#3D2E28] rounded-b-2xl rounded-t-sm pt-2 px-3 pb-4 shadow-inner">
+          <div id="popupEnvFlap" class="env-flap-3d absolute left-0 right-0 -top-2 h-14 bg-[#DFC79C] border-[3px] border-[#3D2E28] rounded-t-lg flex items-center justify-center z-10 pointer-events-none" style="clip-path:polygon(0 0,100% 0,50% 100%)">
+          </div>
+          <div id="popupLetterPaper" class="env-letter-slide bg-[#FFFDF7] border-2 border-[#3D2E28] rounded-xl p-4 shadow-xl relative z-20 min-h-[210px]" style="transform:translateY(18px);opacity:0.4;">
+            <div class="font-hand text-3xl font-bold text-[#B83232] mb-2">${escHtml(s6.letterTitle || "Halo Sayang,")}</div>
+            <div id="letterTypeText" class="font-hand text-xl sm:text-2xl font-bold text-[#3D2E28] leading-relaxed whitespace-pre-line"></div>
+            <div class="text-right font-hand text-xl font-bold text-[#6B8BA4] mt-3">— ${escHtml(state.config.cewekName)} ♥</div>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap justify-center gap-2">
+        <button type="button" onclick="finishLetterTypingNow()" class="stud-btn bg-[#F6CE68] text-[#3D2E28] px-3.5 py-2 rounded-xl font-pixel text-[8px]">Tampilkan Semua</button>
+        <button type="button" onclick="window.BookAPI.closeFocusPopup()" class="stud-btn bg-[#7BA067] text-white px-3.5 py-2 rounded-xl font-pixel text-[8px]">Tutup Amplop</button>
+      </div>
+    </div>`;
+
+  window.BookAPI.openFocusPopup(html, {
+    badge: "💌 SURAT PERSONAL",
+    title: s6.letterTitle || "Untuk Kamu",
+    subtitle: "Dari hati paling hangat di 2026!"
+  });
+
+  setTimeout(() => {
+    const flap = document.getElementById("popupEnvFlap");
+    const paper = document.getElementById("popupLetterPaper");
+    const target = document.getElementById("letterTypeText");
+    if (flap) flap.classList.add("env-flap-open");
+    if (paper) { paper.style.transform = "translateY(0)"; paper.style.opacity = "1"; }
+    if (!target) return;
+    if (state.liteMotion) { target.textContent = fullBody; return; }
+    let idx = 0;
+    letterTypeTimer = setInterval(() => {
+      if (!document.getElementById("letterTypeText")) { clearInterval(letterTypeTimer); letterTypeTimer = null; return; }
+      idx += 2;
+      target.textContent = fullBody.slice(0, idx);
+      if (idx >= fullBody.length) {
+        clearInterval(letterTypeTimer);
+        letterTypeTimer = null;
+      }
+    }, 22);
+  }, 120);
+}
+
+function finishLetterTypingNow() {
+  if (letterTypeTimer) { clearInterval(letterTypeTimer); letterTypeTimer = null; }
+  const s6 = state.config.spread6 || window.DEFAULT_CONFIG.spread6;
+  const target = document.getElementById("letterTypeText");
+  if (target) target.textContent = String(s6.letterBody || window.DEFAULT_CONFIG.spread6.letterBody);
+  playSfx("chime");
+}
+
+function handleBigButtonCombo(e) {
+  state.buttonComboNow++;
+  if (state.buttonComboNow > state.buttonComboBest) {
+    state.buttonComboBest = state.buttonComboNow;
+    saveState();
+  }
+  if (buttonComboResetTimer) clearTimeout(buttonComboResetTimer);
+  buttonComboResetTimer = setTimeout(() => { state.buttonComboNow = 0; }, 1900);
+
+  const btn = document.getElementById("s6BigButton");
+  if (btn && window.gsap && !state.liteMotion) {
+    gsap.fromTo(btn, { scale: 0.82 }, { scale: 1, duration: 0.34, ease: "elastic.out(1.2, 0.4)" });
+  }
+  playSfx(state.buttonComboNow >= 7 ? "sparkle" : "pop");
+
+  const rect = btn?.getBoundingClientRect() || { left: e?.clientX || 200, top: e?.clientY || 200, width: 0 };
+  const pop = document.createElement("span");
+  pop.className = "float-note font-pixel text-[10px] px-2 py-0.5 rounded bg-[#F6CE68] border border-[#3D2E28] text-[#3D2E28]";
+  pop.textContent = state.buttonComboNow >= 7 ? "OVERLOAD SAYANG!" : `x${state.buttonComboNow}!`;
+  pop.style.left = (rect.left + rect.width / 2 - 22) + "px";
+  pop.style.top = (rect.top - 6) + "px";
+  pop.style.setProperty("--nx", Math.round((Math.random() - 0.5) * 44) + "px");
+  document.body.appendChild(pop);
+  setTimeout(() => pop.remove(), 950);
+
+  const badge = document.getElementById("s6ComboBadge");
+  if (badge) {
+    badge.textContent = state.buttonComboNow >= 7 ? `OVERLOAD SAYANG! (x${state.buttonComboNow})` : `Combo x${state.buttonComboNow}!`;
+  }
+  if (state.buttonComboNow >= 7) unlockStamp("s6", "Overload Sayang!", "💌");
+}
+
+function shiftLoveCard(dir = 1) {
+  const reasons = getLoveReasons();
+  state.loveCardIdx = (state.loveCardIdx + dir + reasons.length) % reasons.length;
+  playSfx("paper");
+  const r = reasons[state.loveCardIdx];
+  const card = document.getElementById("loveCardActive");
+  if (card) {
+    const popup = document.createElement("span");
+    popup.className = "float-note font-pixel text-[9px] px-2 py-0.5 rounded bg-[#E85D52] text-white border border-[#3D2E28]";
+    popup.textContent = "+100 Affection ♥";
+    const rc = card.getBoundingClientRect();
+    popup.style.left = (rc.left + rc.width / 2 - 48) + "px";
+    popup.style.top = (rc.top - 8) + "px";
+    popup.style.setProperty("--nx", "0px");
+    document.body.appendChild(popup);
+    setTimeout(() => popup.remove(), 1000);
+    const cnt = document.getElementById("s6ReasonCounter");
+    const num = document.getElementById("s6ReasonNum");
+    const ttl = document.getElementById("s6ReasonTitle");
+    const dsc = document.getElementById("s6ReasonDesc");
+    const lego = document.getElementById("s6ReasonLego");
+    if (cnt) cnt.textContent = `5 HAL TENTANGMU (${state.loveCardIdx + 1}/${reasons.length})`;
+    if (num) num.textContent = "#" + (r.num || String(state.loveCardIdx + 1).padStart(2, "0"));
+    if (ttl) ttl.textContent = r.title || "";
+    if (dsc) dsc.textContent = r.desc || "";
+    if (lego) lego.innerHTML = getLegoCowokSvg({ size: 68, expr: r.expr || "happy" });
+    if (window.gsap && !state.liteMotion) {
+      gsap.fromTo(card, { x: dir * 28, rotate: dir * 2, opacity: 0.7 }, { x: 0, rotate: 0, opacity: 1, duration: 0.3, ease: "back.out(1.6)" });
+    }
+    return;
+  }
+  renderSpread();
+}
+
+function initSpread6LoveDrag() {
+  if (!window.gsap || !window.Draggable || state.spread !== 6) return;
+  try {
+    gsap.registerPlugin(Draggable);
+    Draggable.create("#loveCardActive", {
+      type: "x",
+      bounds: { minX: -90, maxX: 90 },
+      onRelease() {
+        if (Math.abs(this.x) > 42) shiftLoveCard(this.x < 0 ? 1 : -1);
+        else gsap.to(this.target, { x: 0, duration: 0.25, ease: "back.out(1.5)" });
+      }
+    });
+  } catch (e) {}
+}
+
+function initGachaLeverDrag() {
+  if (!window.gsap || !window.Draggable || state.spread !== 6) return;
+  try {
+    gsap.registerPlugin(Draggable);
+    Draggable.create("#gachaLeverHandle", {
+      type: "y",
+      bounds: { minY: 0, maxY: 42 },
+      onRelease() {
+        const pulled = this.y > 24;
+        gsap.to(this.target, { y: 0, duration: 0.3, ease: "back.out(1.8)" });
+        if (pulled) spinGachaMachine();
+      }
+    });
+  } catch (e) {}
+}
+
+let gachaMatterImpulse = null;
+function initGachaPhysics() {
+  const chamber = document.getElementById("gachaChamber");
+  const layer = document.getElementById("gachaCapsulesLayer");
+  if (!chamber || !layer) return;
+  const coupons = getGachaCoupons();
+  const count = 9;
+  const palette = ["#E85D52", "#F6CE68", "#87B8D4", "#7BA067", "#F0A07B", "#B8A9D9"];
+
+  // Clean fallback if Matter.js failed to load from CDN
+  if (!window.Matter) {
+    gachaMatterImpulse = null;
+    layer.innerHTML = Array.from({ length: count }).map((_, i) => {
+      const col = coupons[i % coupons.length]?.color || palette[i % palette.length];
+      const left = 10 + (i % 5) * 17 + (i > 4 ? 6 : 0);
+      const bottom = 6 + Math.floor(i / 5) * 32;
+      return `<div class="gacha-fallback-cap w-9 h-9 rounded-full border-[3px] border-[#3D2E28] absolute shadow" style="left:${left}%;bottom:${bottom}px;background:linear-gradient(180deg,${escAttr(col)} 50%,#FFFFFF 50%);animation:gachaFallbackBob ${2.2 + (i % 3) * 0.4}s ease-in-out ${i * 0.15}s infinite;"></div>`;
+    }).join("");
+    return;
+  }
+
+  try {
+    const M = window.Matter;
+    const W = Math.max(180, chamber.clientWidth || 220);
+    const H = Math.max(150, chamber.clientHeight || 168);
+    const engine = M.Engine.create();
+    const runner = M.Runner.create();
+    engine.gravity.y = 1.05;
+
+    const walls = [
+      M.Bodies.rectangle(W / 2, H + 12, W + 40, 24, { isStatic: true }),
+      M.Bodies.rectangle(-12, H / 2, 24, H + 40, { isStatic: true }),
+      M.Bodies.rectangle(W + 12, H / 2, 24, H + 40, { isStatic: true }),
+      M.Bodies.rectangle(W / 2, -12, W + 40, 24, { isStatic: true })
+    ];
+    M.World.add(engine.world, walls);
+
+    const R = 16;
+    const balls = Array.from({ length: count }).map((_, i) => {
+      const x = 30 + (i % 4) * ((W - 60) / 3) + (Math.random() - 0.5) * 10;
+      const y = 26 + Math.floor(i / 4) * 32;
+      const col = coupons[i % coupons.length]?.color || palette[i % palette.length];
+      const body = M.Bodies.circle(x, y, R, { restitution: 0.72, friction: 0.08, density: 0.002 });
+      const el = document.createElement("div");
+      el.className = "absolute rounded-full border-[3px] border-[#3D2E28] shadow pointer-events-none";
+      el.style.width = (R * 2) + "px";
+      el.style.height = (R * 2) + "px";
+      el.style.left = "0";
+      el.style.top = "0";
+      el.style.background = `linear-gradient(180deg, ${col} 50%, #FFFDF7 50%)`;
+      layer.appendChild(el);
+      return { body, el };
+    });
+    M.World.add(engine.world, balls.map(b => b.body));
+    M.Runner.run(runner, engine);
+
+    gachaMatterImpulse = () => {
+      try {
+        balls.forEach(({ body }) => {
+          M.Body.applyForce(body, body.position, {
+            x: (Math.random() - 0.5) * 0.025,
+            y: -0.024 - Math.random() * 0.018
+          });
+        });
+      } catch (e) {}
+    };
+
+    const syncDom = () => {
+      if (state.spread !== 6 || !document.getElementById("gachaCapsulesLayer")) return;
+      balls.forEach(({ body, el }) => {
+        el.style.transform = `translate3d(${(body.position.x - R).toFixed(1)}px, ${(body.position.y - R).toFixed(1)}px, 0) rotate(${body.angle.toFixed(2)}rad)`;
+      });
+      activeRafs.push(requestAnimationFrame(syncDom));
+    };
+    syncDom();
+
+    gachaMatterCleanup = () => {
+      gachaMatterImpulse = null;
+      try { M.Runner.stop(runner); } catch (e) {}
+      try { M.World.clear(engine.world, false); } catch (e) {}
+      try { M.Engine.clear(engine); } catch (e) {}
+    };
+  } catch (e) {
+    gachaMatterImpulse = null;
+  }
+}
+
+function spinGachaMachine() {
+  const chamber = document.getElementById("gachaChamber");
+  if (chamber) {
+    chamber.classList.remove("gacha-shaking");
+    void chamber.offsetWidth;
+    chamber.classList.add("gacha-shaking");
+  }
+  playSfx("clink");
+  if (typeof gachaMatterImpulse === "function") gachaMatterImpulse();
+
+  const coupons = getGachaCoupons();
+  if (!coupons.length) return;
+  const unclaimed = coupons.filter(cp => !state.claimedCoupons.includes(cp.id));
+  const pool = unclaimed.length ? unclaimed : coupons;
+  const picked = pool[Math.floor(Math.random() * pool.length)];
+  state.dispensedCoupon = picked;
+
+  setTimeout(() => {
+    const tray = document.getElementById("gachaTraySlot");
+    if (tray) tray.innerHTML = renderGachaTrayCapsuleHtml(picked);
+    playSfx("pop");
+    showToast(`🎁 Kapsul keluar: ${picked.title}!`, picked.color || "#F6CE68");
+  }, 380);
+}
+
+function openCouponPopup(couponId) {
+  const cp = getGachaCoupons().find(c => c.id === couponId) || state.dispensedCoupon;
+  if (!cp) return;
+  const already = state.claimedCoupons.includes(cp.id);
+  const html = `
+    <div class="text-center space-y-3">
+      <div class="mx-auto max-w-sm rounded-2xl border-4 border-dashed border-[#3D2E28] p-5 shadow-xl" style="background:${escAttr(cp.color || '#F6CE68')}">
+        <span class="font-pixel text-[8px] px-2.5 py-0.5 rounded bg-[#3D2E28] text-[#F6CE68]">${escHtml(cp.rarity || "SPECIAL")}</span>
+        <div class="text-4xl my-2">🎟️</div>
+        <h4 class="font-ui font-bold text-2xl text-[#3D2E28] leading-tight">${escHtml(cp.title)}</h4>
+        <p class="font-hand text-xl font-bold text-[#3D2E28] mt-2 leading-snug">"${escHtml(cp.desc)}"</p>
+        <div class="font-pixel text-[7px] text-[#3D2E28]/80 mt-3 border-t border-dashed border-[#3D2E28]/40 pt-2">
+          BERLAKU 2027 • ${escHtml(state.config.cewekName)} ♥ ${escHtml(state.config.cowokName)}
+        </div>
+      </div>
+      <div class="flex flex-wrap justify-center gap-2">
+        <button type="button" onclick="claimGachaCoupon('${escAttr(cp.id)}')" class="stud-btn ${already ? 'bg-[#7BA067]' : 'bg-[#E85D52]'} text-white px-5 py-2.5 rounded-xl font-pixel text-[9px]">
+          ${already ? "✓ SUDAH DIKLAIM" : "🎁 Klaim Kupon!"}
+        </button>
+      </div>
+    </div>`;
+  window.BookAPI.openFocusPopup(html, {
+    badge: `🎰 GACHA • ${cp.rarity || "SPECIAL"}`,
+    title: cp.title,
+    subtitle: "Kupon kencan eksklusif 2027!"
+  });
+}
+
+function claimGachaCoupon(couponId) {
+  if (!state.claimedCoupons.includes(couponId)) {
+    state.claimedCoupons.push(couponId);
+    saveState();
+    playSfx("sparkle");
+    showToast("✓ Kupon tersimpan di koleksi 2027!", "#7BA067");
+  } else {
+    showToast("Kupon ini sudah ada di koleksimu!", "#F6CE68");
+  }
+  window.BookAPI.closeFocusPopup();
+  if (state.spread === 6) renderSpread();
+}
+
+function openClaimedCouponsPopup() {
+  const coupons = getGachaCoupons();
+  const claimed = coupons.filter(cp => state.claimedCoupons.includes(cp.id));
+  const html = claimed.length
+    ? `<div class="space-y-2">${claimed.map(cp => `
+        <div class="rounded-xl border-2 border-[#3D2E28] p-3 flex items-center gap-3" style="background:${escAttr(cp.color || '#F6CE68')}55">
+          <span class="text-2xl">🎟️</span>
+          <div class="flex-1 min-w-0">
+            <div class="font-ui font-bold text-sm text-[#3D2E28]">${escHtml(cp.title)}</div>
+            <div class="text-xs text-[#4A3B34]">${escHtml(cp.desc)}</div>
+          </div>
+          <span class="font-pixel text-[7px] px-2 py-0.5 rounded bg-[#3D2E28] text-[#F6CE68]">${escHtml(cp.rarity || "OK")}</span>
+        </div>`).join("")}</div>`
+    : `<div class="text-center font-hand text-2xl font-bold text-[#6B8BA4] py-4">Belum ada kupon terklaim. Yuk tarik tuas mesin gacha dulu! 🎰</div>`;
+  window.BookAPI.openFocusPopup(html, {
+    badge: `🎟️ KOLEKSI KUPON • ${claimed.length}/${coupons.length}`,
+    title: "Kupon Kencan Terklaim",
+    subtitle: "Siap ditukarkan di tahun 2027!"
+  });
+}
+/* ============================================================================
+   SPREAD 7 — WISHLIST 2027, LANTERN SKY CANVAS & ENDING CERTIFICATE
+   ============================================================================ */
+let s7SkyController = null;
+
+function getCombinedQuests2027() {
+  const base = (Array.isArray(state.config.spread7?.quests) ? state.config.spread7.quests : window.DEFAULT_CONFIG.spread7.quests)
+    .map(q => ({ ...q, custom: false }));
+  const custom = (state.customQuests2027 || []).map(q => ({ ...q, custom: true }));
+  const all = [...base, ...custom];
+  if (Array.isArray(state.questOrder2027) && state.questOrder2027.length) {
+    const pos = id => {
+      const idx = state.questOrder2027.indexOf(id);
+      return idx === -1 ? 9999 : idx;
+    };
+    all.sort((a, b) => pos(a.id) - pos(b.id));
+  }
+  return all;
+}
+
+function renderMiniBlueBouquetSvg() {
+  return `<svg viewBox="0 0 110 115" width="76" height="80" class="block mx-auto" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="55,106 18,40 42,20 55,28 68,20 92,40" fill="#5C7F9E" stroke="#23374E" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="38" cy="36" r="7" fill="#FFF" stroke="#B7CFE0" stroke-width="1.2"/>
+    <circle cx="72" cy="36" r="7" fill="#FFF" stroke="#B7CFE0" stroke-width="1.2"/>
+    <circle cx="55" cy="24" r="9.5" fill="#FFFDF7" stroke="#C7D3DC" stroke-width="1.2"/><circle cx="55" cy="24" r="4" fill="#E8C563"/>
+    <circle cx="42" cy="48" r="8" fill="#FFFDF7" stroke="#C7D3DC" stroke-width="1.2"/><circle cx="42" cy="48" r="3.4" fill="#E8C563"/>
+    <circle cx="68" cy="48" r="8" fill="#FFFDF7" stroke="#C7D3DC" stroke-width="1.2"/><circle cx="68" cy="48" r="3.4" fill="#E8C563"/>
+    <path d="M55,108 L26,60 L55,70 L84,60 Z" fill="#3C5675" stroke="#23374E" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M55,76 C44,68 38,80 51,81 Z M55,76 C66,68 72,80 59,81 Z" fill="#F6CE68" stroke="#3D2E28" stroke-width="1.5"/>
+    <circle cx="55" cy="78" r="3.5" fill="#E8C563" stroke="#3D2E28" stroke-width="1.2"/>
+  </svg>`;
+}
+
+function renderSpread7(spread) {
+  const quests = getCombinedQuests2027();
+  const stampCount = Object.keys(state.stamps).length;
+  const chestReady = stampCount >= 6;
+  const lanternsCount = state.lanterns2027.length;
+
+  spread.innerHTML = `
+    <div id="spread-7-mount" class="col-span-full relative overflow-hidden rounded-[10px] min-h-[620px] flex flex-col justify-between p-4 sm:p-5 text-[#FBF3DF]" style="background:linear-gradient(180deg,#171D36 0%,#3B3463 58%,#5E4B7A 100%);">
+      <!-- Night Sky Canvas -->
+      <canvas id="lantern-canvas" class="absolute inset-0 w-full h-full z-0 cursor-crosshair"></canvas>
+
+      <!-- Paper-Cut Hills & Wooden Bridge Silhouette -->
+      <svg viewBox="0 0 1200 190" class="absolute bottom-0 left-0 w-full h-44 pointer-events-none z-[1]" preserveAspectRatio="none">
+        <path d="M0 95 Q220 35 460 95 T940 70 T1200 105 L1200 190 L0 190 Z" fill="#2A2448" opacity="0.88"/>
+        <path d="M0 132 Q320 92 640 136 T1200 112 L1200 190 L0 190 Z" fill="#1D1A36"/>
+        <!-- Wooden Bridge Arch -->
+        <path d="M470 156 Q600 112 730 156 L730 170 Q600 128 470 170 Z" fill="#4A3528" stroke="#261A14" stroke-width="2"/>
+        <g stroke="#4A3528" stroke-width="4"><line x1="510" y1="130" x2="510" y2="152"/><line x1="555" y1="118" x2="555" y2="140"/><line x1="600" y1="114" x2="600" y2="136"/><line x1="645" y1="118" x2="645" y2="140"/><line x1="690" y1="130" x2="690" y2="152"/></g>
+      </svg>
+
+      <!-- Header -->
+      <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 popup-layer">
+        <div>
+          <span class="font-pixel text-[8.5px] px-2.5 py-1 rounded-lg bg-[#F6CE68] text-[#3D2E28] border-2 border-[#3D2E28]">FINALE • 2027 →</span>
+          <h2 class="font-hand text-2xl sm:text-3xl font-bold text-[#FFF6DC] mt-1">Lentera Harapan & Quest Board 2027</h2>
+        </div>
+        <div class="font-pixel text-[7.5px] bg-[#1D1F38]/80 border-2 border-[#F6CE68]/70 rounded-xl px-2.5 py-1.5 text-[#F6CE68]">
+          KLIK LANGIT BUAT KEMBANG API ✨ • 🏮 <span id="s7LanternCount">${lanternsCount}</span>
+        </div>
+      </div>
+
+      <!-- Main Grid: Quest Board + Lantern Form + Ending Chest -->
+      <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-4 my-3 items-stretch">
+        <!-- Interactive 2027 Quest Board -->
+        <div id="quest-board-2027" class="md:col-span-7 bg-[#232544]/88 backdrop-blur-sm border-[3px] border-[#F6CE68] rounded-2xl p-3.5 shadow-2xl flex flex-col justify-between gap-2.5 popup-layer">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-pixel text-[8.5px] text-[#F6CE68]">📋 QUEST BOARD 2027</span>
+            <span class="font-pixel text-[7px] text-[#C8CBE8]">DRAG ☰ BUAT URUTKAN</span>
+          </div>
+          <div id="questListContainer" class="space-y-2 max-h-[240px] overflow-y-auto nice-scroll pr-1">
+            ${quests.map(q => {
+              const done = state.doneQuestIds2027.includes(q.id);
+              return `
+                <div class="quest-card-row flex items-center gap-2 bg-[#FBF3DF] text-[#3D2E28] border-2 border-[#3D2E28] rounded-xl px-2.5 py-2 shadow ${done ? 'opacity-70' : ''}" data-quest-id="${escAttr(q.id)}">
+                  <span class="quest-drag-handle cursor-grab touch-none font-pixel text-[10px] text-[#6B8BA4] px-1 select-none" title="Drag untuk urutkan">☰</span>
+                  <input type="checkbox" ${done ? "checked" : ""} onchange="toggleQuestDone2027('${escAttr(q.id)}')" class="w-4 h-4 accent-[#7BA067] shrink-0 cursor-pointer" />
+                  <span class="flex-1 text-xs sm:text-sm font-semibold leading-snug ${done ? 'line-through text-[#6B6F75]' : ''}">${escHtml(q.text)}</span>
+                  <span class="font-pixel text-[6.5px] px-1.5 py-0.5 rounded bg-[#3B3463] text-[#F6CE68] shrink-0">${escHtml(q.tag || "QUEST")}</span>
+                </div>`;
+            }).join("")}
+          </div>
+          <form onsubmit="addCustomQuest2027(event)" class="flex gap-2">
+            <input id="newQuestInput" type="text" maxlength="90" placeholder="+ Tambah quest 2027 versimu..." class="flex-1 min-w-0 px-3 py-2 rounded-xl border-2 border-[#3D2E28] bg-[#FFFDF7] text-[#3D2E28] text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#F6CE68]" />
+            <button type="submit" class="stud-btn bg-[#7BA067] text-white px-3 py-2 rounded-xl font-pixel text-[7.5px] shrink-0">+ TAMBAH</button>
+          </form>
+        </div>
+
+        <!-- Right Side: Signpost, LEGO Duo & Treasure Chest Ending -->
+        <div class="md:col-span-5 flex flex-col justify-between gap-3 popup-layer">
+          <!-- Ending Treasure Chest Card -->
+          <div id="ending-certificate" class="bg-[#232544]/88 backdrop-blur-sm border-[3px] border-[#F6CE68] rounded-2xl p-4 text-center shadow-2xl space-y-2.5">
+            <div class="flex items-center justify-between font-pixel text-[7.5px]">
+              <span class="text-[#F6CE68]">PETI ENDING</span>
+              <span class="${chestReady ? 'text-[#98E2B0]' : 'text-[#E6DEC8]'}">STAMP ${stampCount}/7</span>
+            </div>
+            <div class="text-5xl leading-none py-1 ${chestReady ? 'pulse-glow' : ''}">${chestReady ? "🎁" : "🧰"}</div>
+            <div class="font-hand text-xl font-bold text-[#FFF6DC] leading-snug">
+              ${chestReady ? "Peti terbuka! Klaim sertifikat penutup Season 2026 kita!" : `Kumpulkan ${Math.max(1, 6 - stampCount)} stempel lagi (atau langsung buka hadiah!)`}
+            </div>
+            <button type="button" onclick="openEndingCertificatePopup()" class="w-full stud-btn ${chestReady ? 'bg-[#F6CE68] text-[#3D2E28]' : 'bg-[#E85D52] text-white'} py-2.5 rounded-xl font-pixel text-[9px]">
+              ${chestReady ? "🏆 BUKA SERTIFIKAT!" : "🎁 Buka Hadiah"}
+            </button>
+          </div>
+
+          <!-- Signpost 2027 → & LEGO Duo Stargazing -->
+          <div class="flex items-end justify-center gap-3 pt-2">
+            <div class="flex flex-col items-center shrink-0 mb-2">
+              <div class="bg-[#FBF3DF] text-[#3D2E28] border-2 border-[#3D2E28] rounded-lg px-2 py-1 font-pixel text-[8px] shadow -rotate-3">2027 →</div>
+              <div class="w-2 h-10 bg-[#5C3D26] border-x border-[#261A14]"></div>
+            </div>
+            <div class="flex items-end gap-1 sticker">
+              ${getLegoCewekSvg({ size: 78, expr: "happy" })}
+              ${getLegoCowokSvg({ size: 78, expr: "wink" })}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Compact Lantern Launch Form -->
+      <form onsubmit="launchLantern2027(event)" class="relative z-10 flex flex-wrap sm:flex-nowrap gap-2 bg-[#1D1F38]/90 border-2 border-[#F6CE68] rounded-2xl p-2.5 shadow-2xl popup-layer">
+        <input id="lanternWishInput" type="text" maxlength="60" placeholder="Tulis 1 harapan kita di 2027..." class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border-2 border-[#3D2E28] bg-[#FFFDF7] text-[#3D2E28] text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#F6CE68]" />
+        <button type="submit" class="stud-btn bg-[#F6CE68] text-[#3D2E28] px-4 py-2 rounded-xl font-pixel text-[8.5px] shrink-0">🏮 Terbangkan!</button>
+      </form>
+    </div>`;
+
+  setTimeout(() => {
+    initLanternSkyCanvas();
+    initQuestReorderHandlers();
+  }, 45);
+}
+
+function initLanternSkyCanvas() {
+  const c = document.getElementById("lantern-canvas");
+  if (!c) return;
+  try {
+    const parent = c.parentElement;
+    const resize = () => {
+      c.width = parent?.clientWidth || 960;
+      c.height = parent?.clientHeight || 620;
+    };
+    resize();
+    const ctx = c.getContext("2d");
+    const stars = Array.from({ length: 58 }, () => ({
+      x: Math.random() * c.width,
+      y: Math.random() * c.height * 0.78,
+      r: Math.random() * 1.8 + 0.6,
+      phase: Math.random() * Math.PI * 2,
+      spd: 0.02 + Math.random() * 0.03
+    }));
+
+    const seedTexts = state.lanterns2027.length ? state.lanterns2027.slice(-10) : ["Bahagia bareng", "2027 seru!", "17.11 ♥"];
+    const lanterns = seedTexts.map((txt, i) => ({
+      x: (0.1 + ((i * 0.19) % 0.82)) * c.width,
+      y: (0.12 + ((i * 0.23) % 0.72)) * c.height,
+      vy: 0.28 + (i % 3) * 0.14,
+      scale: 0.72 + (i % 3) * 0.2,
+      sway: Math.random() * Math.PI * 2,
+      text: String(txt || "").slice(0, 18)
+    }));
+
+    const sparks = [];
+    const spawnFirework = (fx, fy) => {
+      const colors = ["#F6CE68", "#F0A07B", "#87B8D4", "#E85D52", "#B8E0A8", "#D4B8F5"];
+      const baseCol = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < 20; i++) {
+        const ang = (Math.PI * 2 * i) / 20 + Math.random() * 0.2;
+        const spd = 1.4 + Math.random() * 2.8;
+        sparks.push({ x: fx, y: fy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, col: i % 2 === 0 ? baseCol : "#FFFDF7", sz: 3 + (i % 2) * 2 });
+      }
+    };
+
+    s7SkyController = {
+      addLantern(text) {
+        lanterns.push({
+          x: c.width * (0.2 + Math.random() * 0.6),
+          y: c.height - 60,
+          vy: 0.75 + Math.random() * 0.3,
+          scale: 1.05,
+          sway: Math.random() * Math.PI * 2,
+          text: String(text || "").slice(0, 20)
+        });
+        spawnFirework(c.width * (0.25 + Math.random() * 0.5), c.height * (0.16 + Math.random() * 0.26));
+      },
+      celebrate() {
+        spawnFirework(c.width * 0.28, c.height * 0.24);
+        setTimeout(() => spawnFirework(c.width * 0.72, c.height * 0.2), 180);
+        setTimeout(() => spawnFirework(c.width * 0.5, c.height * 0.16), 360);
+      }
+    };
+
+    c.onclick = e => {
+      const r = c.getBoundingClientRect();
+      spawnFirework((e.clientX - r.left) * (c.width / r.width), (e.clientY - r.top) * (c.height / r.height));
+      playSfx("sparkle");
+    };
+
+    const draw = () => {
+      if (state.spread !== 7 || !document.getElementById("lantern-canvas")) return;
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      // Stars
+      stars.forEach(st => {
+        st.phase += st.spd;
+        ctx.fillStyle = `rgba(255, 246, 210, ${(0.35 + Math.sin(st.phase) * 0.35).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Parallax Lanterns
+      lanterns.forEach(lt => {
+        if (!state.liteMotion) {
+          lt.y -= lt.vy;
+          lt.sway += 0.025;
+          if (lt.y < -60) { lt.y = c.height + 30; lt.x = c.width * (0.08 + Math.random() * 0.84); }
+        }
+        const lx = lt.x + Math.sin(lt.sway) * 10;
+        const ly = lt.y;
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.scale(lt.scale, lt.scale);
+        const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 34);
+        glow.addColorStop(0, "rgba(246,206,104,0.52)");
+        glow.addColorStop(1, "rgba(246,206,104,0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#F6CE68";
+        ctx.strokeStyle = "#5C3D26";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(-13, -17, 26, 30, 7) : ctx.rect(-13, -17, 26, 30);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#FFF8DC";
+        ctx.beginPath(); ctx.arc(0, 2, 5, 0, Math.PI * 2); ctx.fill();
+        if (lt.text) {
+          ctx.font = "bold 10px Fredoka, sans-serif";
+          ctx.fillStyle = "#FFF6DC";
+          ctx.textAlign = "center";
+          ctx.fillText(lt.text, 0, 27);
+        }
+        ctx.restore();
+      });
+
+      // Pixel Fireworks
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vy += 0.04;
+        sp.life -= 0.022;
+        if (sp.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.max(0, sp.life);
+        ctx.fillStyle = sp.col;
+        ctx.fillRect(Math.round(sp.x), Math.round(sp.y), sp.sz, sp.sz);
+        ctx.globalAlpha = 1;
+      }
+
+      activeRafs.push(requestAnimationFrame(draw));
+    };
+    draw();
+  } catch (e) {}
+}
+
+function launchLantern2027(e) {
+  e.preventDefault();
+  const inp = document.getElementById("lanternWishInput");
+  const wish = (inp?.value || "").trim();
+  if (!wish) return showToast("Tulis dulu 1 harapan 2027-mu ya!", "#F6CE68");
+  state.lanterns2027.push(wish);
+  saveState();
+  if (inp) inp.value = "";
+  playSfx("sparkle");
+  const cnt = document.getElementById("s7LanternCount");
+  if (cnt) cnt.textContent = String(state.lanterns2027.length);
+  if (s7SkyController) s7SkyController.addLantern(wish);
+  else if (state.spread === 7) renderSpread();
+  showToast("🏮 Lentera harapanmu sudah terbang ke langit!", "#F6CE68");
+}
+
+function toggleQuestDone2027(id) {
+  const idx = state.doneQuestIds2027.indexOf(id);
+  if (idx === -1) { state.doneQuestIds2027.push(id); playSfx("chime"); }
+  else { state.doneQuestIds2027.splice(idx, 1); playSfx("pop"); }
+  saveState();
+  if (state.spread === 7) renderSpread();
+}
+
+function addCustomQuest2027(e) {
+  e.preventDefault();
+  const inp = document.getElementById("newQuestInput");
+  const txt = (inp?.value || "").trim();
+  if (!txt) return showToast("Tulis dulu quest barunya!", "#F6CE68");
+  state.customQuests2027.push({ id: "cq_" + Date.now().toString(36), text: txt, tag: "KITA" });
+  saveState();
+  playSfx("sparkle");
+  showToast("✓ Quest baru ditambahkan ke 2027!", "#7BA067");
+  if (state.spread === 7) renderSpread();
+}
+
+function initQuestReorderHandlers() {
+  const container = document.getElementById("questListContainer");
+  if (!container) return;
+  let draggingRow = null;
+  const rows = container.querySelectorAll(".quest-card-row");
+  rows.forEach(row => {
+    const handle = row.querySelector(".quest-drag-handle");
+    if (!handle) return;
+    handle.onpointerdown = e => {
+      e.preventDefault();
+      draggingRow = row;
+      row.classList.add("dragging-quest");
+      const onMove = ev => {
+        if (!draggingRow) return;
+        const y = ev.clientY;
+        const siblings = [...container.querySelectorAll(".quest-card-row")].filter(r => r !== draggingRow);
+        const target = siblings.find(s => {
+          const r = s.getBoundingClientRect();
+          return y < r.top + r.height / 2;
+        });
+        if (target) container.insertBefore(draggingRow, target);
+        else container.appendChild(draggingRow);
+      };
+      const onUp = () => {
+        if (draggingRow) draggingRow.classList.remove("dragging-quest");
+        draggingRow = null;
+        state.questOrder2027 = [...container.querySelectorAll(".quest-card-row")].map(r => r.dataset.questId);
+        saveState();
+        playSfx("paper");
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    };
+  });
+}
+
+function buildEndingSummaryText() {
+  const s7 = state.config.spread7 || window.DEFAULT_CONFIG.spread7;
+  const trackList = getPlaylist();
+  const favTrack = trackList.find(t => t.id === (state.favoriteTrackId || state.lastPlayedTrackId));
+  const coupons = getGachaCoupons().filter(cp => state.claimedCoupons.includes(cp.id)).map(cp => cp.title);
+  const customQs = (state.customQuests2027 || []).map(q => q.text);
+  const lanterns = state.lanterns2027 || [];
+  return [
+    `Halo! Aku sudah tamat baca Buku Pop-Up Kita (${s7.endingTitle || "Season 2026 Clear!"})!`,
+    `★ Stamp terkumpul: ${Object.keys(state.stamps).length}/7`,
+    `🎵 Lagu favorit/terakhir: ${favTrack ? `${favTrack.title} - ${favTrack.artist}` : "Belum dipilih"}`,
+    `🎟️ Kupon gacha terklaim (${coupons.length}): ${coupons.length ? coupons.join(", ") : "-"}`,
+    `📋 Quest tambahan 2027 (${customQs.length}): ${customQs.length ? customQs.join(", ") : "-"}`,
+    `🏮 Harapan lentera 2027 (${lanterns.length}): ${lanterns.length ? lanterns.join(" | ") : "-"}`
+  ].join("\n");
+}
+
+function sendEndingToWhatsApp() {
+  const text = buildEndingSummaryText();
+  const rawWa = String(state.config.spread7?.waNumber || state.config.waNumber || "").replace(/[^0-9]/g, "");
+  if (rawWa) {
+    const url = `https://wa.me/${rawWa}?text=${encodeURIComponent(text)}`;
+    try { window.open(url, "_blank", "noopener,noreferrer"); } catch (e) {}
+    showToast("💬 Membuka WhatsApp dengan ringkasan kado!", "#7BA067");
+  } else {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(() => showToast("✓ Ringkasan tersalin ke clipboard! Siap ditempel ke chat ♥", "#7BA067"))
+        .catch(() => showToast("Nomor WA belum diisi kurator — screenshot sertifikat aja ya!", "#F6CE68"));
+    } else {
+      showToast("Nomor WA belum diisi kurator — screenshot sertifikat aja ya!", "#F6CE68");
+    }
+  }
+}
+
+function openEndingCertificatePopup() {
+  unlockStamp("s7", "Season 2026 Clear!", "🏆");
+  if (s7SkyController) s7SkyController.celebrate();
+
+  const s7 = state.config.spread7 || window.DEFAULT_CONFIG.spread7;
+  const stampCount = Object.keys(state.stamps).length;
+  const trackList = getPlaylist();
+  const favTrack = trackList.find(t => t.id === (state.favoriteTrackId || state.lastPlayedTrackId));
+  const coupons = getGachaCoupons().filter(cp => state.claimedCoupons.includes(cp.id));
+  const lanternCount = state.lanterns2027.length;
+
+  const html = `
+    <div class="space-y-3">
+      <div id="endingCertCard" class="bg-[#FFFDF7] border-[4px] border-[#3D2E28] rounded-2xl p-4 sm:p-5 text-center shadow-xl relative overflow-hidden">
+        <div class="border-2 border-dashed border-[#6B8BA4] rounded-xl p-3 sm:p-4 space-y-2.5">
+          <span class="font-pixel text-[8px] px-3 py-1 rounded-full bg-[#3B3463] text-[#F6CE68] inline-block">${escHtml(s7.endingTitle || "SEASON 2026 CLEAR!")}</span>
+          ${renderMiniBlueBouquetSvg()}
+          <div class="font-ui font-bold text-2xl text-[#3D2E28] leading-tight">${escHtml(state.config.cewekName)} &amp; ${escHtml(state.config.cowokName)}</div>
+          <div class="font-pixel text-[7.5px] text-[#6B8BA4]">RESMI JADIAN: ${escHtml(state.config.jadianShort)} • KEBUN TEH</div>
+          <p class="font-hand text-xl font-bold text-[#3D2E28] leading-snug px-1">"${escHtml(s7.endingMessage || window.DEFAULT_CONFIG.spread7.endingMessage)}"</p>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-left">
+            <div class="bg-[#FBF3DF] border border-[#3D2E28] rounded-xl p-2 text-center">
+              <div class="font-pixel text-[6.5px] text-[#6B8BA4]">STAMP</div>
+              <div class="font-pixel text-[10px] text-[#3D2E28] mt-0.5">${stampCount}/7</div>
+            </div>
+            <div class="bg-[#FBF3DF] border border-[#3D2E28] rounded-xl p-2 text-center">
+              <div class="font-pixel text-[6.5px] text-[#6B8BA4]">LENTERA</div>
+              <div class="font-pixel text-[10px] text-[#3D2E28] mt-0.5">${lanternCount}</div>
+            </div>
+            <div class="bg-[#FBF3DF] border border-[#3D2E28] rounded-xl p-2 text-center">
+              <div class="font-pixel text-[6.5px] text-[#6B8BA4]">KUPON</div>
+              <div class="font-pixel text-[10px] text-[#3D2E28] mt-0.5">${coupons.length}</div>
+            </div>
+            <div class="bg-[#FBF3DF] border border-[#3D2E28] rounded-xl p-2 text-center">
+              <div class="font-pixel text-[6.5px] text-[#6B8BA4]">QUEST+</div>
+              <div class="font-pixel text-[10px] text-[#3D2E28] mt-0.5">${state.customQuests2027.length}</div>
+            </div>
+          </div>
+
+          <div class="bg-[#EFE2C4] border border-dashed border-[#3D2E28] rounded-xl p-2.5 text-xs text-left space-y-1 text-[#3D2E28]">
+            <div><strong>♪ Soundtrack:</strong> ${favTrack ? `${escHtml(favTrack.title)} (${escHtml(favTrack.artist)})` : "Mixtape 2026 siap diputar"}</div>
+            <div><strong>🎟️ Kupon Klaim:</strong> ${coupons.length ? coupons.map(cp => escHtml(cp.title)).join(", ") : "Belum ada kupon terklaim"}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-2">
+        <button type="button" onclick="saveNodePNG('endingCertCard','sertifikat-season-2026-clear.png')" class="stud-btn bg-[#7BA067] text-white px-4 py-2.5 rounded-xl font-pixel text-[8.5px]">⬇ Download Sertifikat (PNG)</button>
+        <button type="button" onclick="sendEndingToWhatsApp()" class="stud-btn bg-[#F6CE68] text-[#3D2E28] px-4 py-2.5 rounded-xl font-pixel text-[8.5px]">💬 Kirim Jawaban ke WA</button>
+      </div>
+    </div>`;
+
+  window.BookAPI.openFocusPopup(html, {
+    badge: "🏆 SEASON 2026 CLEAR!",
+    title: "Sertifikat Ending Kita",
+    subtitle: "Siap lanjut ke Season 2027 bareng kamu!"
+  });
 }
 
 /* ============================================================================
@@ -1469,7 +3292,8 @@ function countFilledPhotoSlots() {
     c.spread1?.snapPhoto, c.spread1?.mePhoto, c.spread1?.himPhoto,
     ...(c.spread2?.bonusPhotos || ["","",""]), c.spread2?.scratchPhoto, c.spread2?.janjiwPhoto,
     c.spread3?.tagPhoto,
-    ...(c.spread4?.photos || ["","","",""])
+    ...(c.spread4?.photos || ["","","",""]),
+    c.spread6?.stampPhoto
   ];
   return { filled: slots.filter(Boolean).length, total: slots.length };
 }
@@ -1569,11 +3393,76 @@ function renderCreatorDrawerBody() {
 
     <section class="space-y-2 pt-2 border-t-2 border-dashed border-[#3D2E28]/30">
       <div class="font-pixel text-[8.5px] text-[#3C5675]">LEMBAR 4 — STUDIO PHOTOSTRIP</div>
-      <label class="block text-xs font-semibold">Caption Photostrip<input value="${c.studioCaption}" oninput="state.config.studioCaption=this.value;renderSpread();" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white"/></label>
+      <label class="block text-xs font-semibold">Caption Photostrip<input value="${escAttr(c.studioCaption)}" oninput="state.config.studioCaption=this.value;renderSpread();" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white"/></label>
       ${renderPhotoSlotRow("Photostrip Cut #1", "spread4.photos.0")}
       ${renderPhotoSlotRow("Photostrip Cut #2", "spread4.photos.1")}
       ${renderPhotoSlotRow("Photostrip Cut #3", "spread4.photos.2")}
       ${renderPhotoSlotRow("Photostrip Cut #4", "spread4.photos.3")}
+    </section>
+
+    <section class="space-y-2 pt-2 border-t-2 border-dashed border-[#3D2E28]/30">
+      <div class="font-pixel text-[8.5px] text-[#E85D52]">LEMBAR 5 — MIXTAPE LOUNGE</div>
+      <p class="text-[11px] text-[#5E4E45] bg-[#FFF6DC] border border-[#3D2E28]/40 rounded-lg p-2 leading-snug">
+        💡 Tips: untuk file MP3, gunakan path lokal <code>./audio/lagu.mp3</code> atau URL/embed Spotify/YouTube agar ukuran file HTML hasil export tetap ringan.
+      </p>
+      ${(c.spread5?.playlist || []).map((tr, i) => `
+        <div class="bg-white border-2 border-[#3D2E28] rounded-xl p-2 space-y-1.5">
+          <div class="font-pixel text-[7.5px] text-[#6B8BA4]">KASET #${i + 1}</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <input placeholder="Judul lagu" value="${escAttr(tr.title)}" oninput="state.config.spread5.playlist[${i}].title=this.value;if(state.spread===5)renderSpread();" class="px-2 py-1 text-xs border border-[#3D2E28]/60 rounded bg-[#FAF6EE]" />
+            <input placeholder="Artis" value="${escAttr(tr.artist)}" oninput="state.config.spread5.playlist[${i}].artist=this.value;if(state.spread===5)renderSpread();" class="px-2 py-1 text-xs border border-[#3D2E28]/60 rounded bg-[#FAF6EE]" />
+          </div>
+          <input placeholder="Label mood (misal: WARM & NOSTALGIC)" value="${escAttr(tr.moodLabel)}" oninput="state.config.spread5.playlist[${i}].moodLabel=this.value;if(state.spread===5)renderSpread();" class="w-full px-2 py-1 text-xs border border-[#3D2E28]/60 rounded bg-[#FAF6EE]" />
+          <input placeholder="Lirik favorit" value="${escAttr(tr.lyric)}" oninput="state.config.spread5.playlist[${i}].lyric=this.value;if(state.spread===5)renderSpread();" class="w-full px-2 py-1 text-xs border border-[#3D2E28]/60 rounded bg-[#FAF6EE]" />
+          <input placeholder="Alasan kenangan" value="${escAttr(tr.memoryNote)}" oninput="state.config.spread5.playlist[${i}].memoryNote=this.value;if(state.spread===5)renderSpread();" class="w-full px-2 py-1 text-xs border border-[#3D2E28]/60 rounded bg-[#FAF6EE]" />
+          <div class="grid grid-cols-2 gap-1.5">
+            <input placeholder="./audio/lagu.mp3 atau URL MP3" value="${escAttr(tr.audioUrl || '')}" onchange="state.config.spread5.playlist[${i}].audioUrl=this.value.trim();if(state.spread===5)renderSpread();" class="px-2 py-1 text-[10.5px] border border-[#3D2E28]/60 rounded bg-[#FAF6EE]" />
+            <input placeholder="Spotify/YouTube embed URL" value="${escAttr(tr.embedUrl || '')}" onchange="state.config.spread5.playlist[${i}].embedUrl=this.value.trim();if(state.spread===5)renderSpread();" class="px-2 py-1 text-[10.5px] border border-[#3D2E28]/60 rounded bg-[#FAF6EE]" />
+          </div>
+        </div>
+      `).join("")}
+    </section>
+
+    <section class="space-y-2 pt-2 border-t-2 border-dashed border-[#3D2E28]/30">
+      <div class="font-pixel text-[8.5px] text-[#5D7E9A]">LEMBAR 6 — SURAT, 5 ALASAN & GACHA</div>
+      ${renderPhotoSlotRow("Foto Perangko Bergerigi (stampPhoto)", "spread6.stampPhoto")}
+      <label class="block text-xs font-semibold">Caption Perangko<input value="${escAttr(c.spread6?.stampCaption || '')}" oninput="state.config.spread6.stampCaption=this.value;if(state.spread===6)renderSpread();" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white"/></label>
+      <label class="block text-xs font-semibold">Judul Surat<input value="${escAttr(c.spread6?.letterTitle || '')}" oninput="state.config.spread6.letterTitle=this.value;if(state.spread===6)renderSpread();" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white"/></label>
+      <label class="block text-xs font-semibold">Isi Surat<textarea rows="4" oninput="state.config.spread6.letterBody=this.value;" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white text-xs">${escHtml(c.spread6?.letterBody || '')}</textarea></label>
+      <div class="font-pixel text-[7.5px] text-[#3D2E28] pt-1">5 KARTU "LOVE REASONS"</div>
+      ${(c.spread6?.loveReasons || []).map((lr, i) => `
+        <div class="bg-white border border-[#3D2E28] rounded-lg p-2 space-y-1">
+          <div class="grid grid-cols-12 gap-1.5">
+            <input value="${escAttr(lr.num)}" oninput="state.config.spread6.loveReasons[${i}].num=this.value;" class="col-span-2 px-1.5 py-0.5 text-xs border border-[#3D2E28]/50 rounded bg-[#FAF6EE]" />
+            <input value="${escAttr(lr.title)}" oninput="state.config.spread6.loveReasons[${i}].title=this.value;if(state.spread===6)renderSpread();" class="col-span-10 px-2 py-0.5 text-xs border border-[#3D2E28]/50 rounded bg-[#FAF6EE]" />
+          </div>
+          <input value="${escAttr(lr.desc)}" oninput="state.config.spread6.loveReasons[${i}].desc=this.value;if(state.spread===6)renderSpread();" class="w-full px-2 py-0.5 text-xs border border-[#3D2E28]/50 rounded bg-[#FAF6EE]" />
+        </div>
+      `).join("")}
+      <div class="font-pixel text-[7.5px] text-[#3D2E28] pt-1">DAFTAR KUPON GACHA</div>
+      ${(c.spread6?.gachaCoupons || []).map((cp, i) => `
+        <div class="bg-white border border-[#3D2E28] rounded-lg p-2 space-y-1">
+          <div class="grid grid-cols-12 gap-1.5">
+            <input placeholder="Judul kupon" value="${escAttr(cp.title)}" oninput="state.config.spread6.gachaCoupons[${i}].title=this.value;" class="col-span-8 px-2 py-0.5 text-xs border border-[#3D2E28]/50 rounded bg-[#FAF6EE]" />
+            <input placeholder="Rarity" value="${escAttr(cp.rarity || '')}" oninput="state.config.spread6.gachaCoupons[${i}].rarity=this.value;" class="col-span-4 px-2 py-0.5 text-[10px] border border-[#3D2E28]/50 rounded bg-[#FAF6EE]" />
+          </div>
+          <input placeholder="Deskripsi kupon" value="${escAttr(cp.desc)}" oninput="state.config.spread6.gachaCoupons[${i}].desc=this.value;" class="w-full px-2 py-0.5 text-xs border border-[#3D2E28]/50 rounded bg-[#FAF6EE]" />
+        </div>
+      `).join("")}
+    </section>
+
+    <section class="space-y-2 pt-2 border-t-2 border-dashed border-[#3D2E28]/30">
+      <div class="font-pixel text-[8.5px] text-[#3B3463]">LEMBAR 7 — WISHLIST 2027, ENDING & WA</div>
+      <label class="block text-xs font-semibold">Nomor WhatsApp (format 628...)<input placeholder="6281234567890" value="${escAttr(c.spread7?.waNumber ?? c.waNumber ?? '')}" oninput="state.config.waNumber=this.value.trim();state.config.spread7.waNumber=this.value.trim();" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white"/></label>
+      <label class="block text-xs font-semibold">Judul Ending<input value="${escAttr(c.spread7?.endingTitle || '')}" oninput="state.config.spread7.endingTitle=this.value;" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white"/></label>
+      <label class="block text-xs font-semibold">Pesan Penutup<textarea rows="2" oninput="state.config.spread7.endingMessage=this.value;" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white text-xs">${escHtml(c.spread7?.endingMessage || '')}</textarea></label>
+      <div class="font-pixel text-[7.5px] text-[#3D2E28] pt-1">DAFTAR QUEST AWAL 2027</div>
+      ${(c.spread7?.quests || []).map((q, i) => `
+        <div class="grid grid-cols-12 gap-1.5">
+          <input value="${escAttr(q.text)}" oninput="state.config.spread7.quests[${i}].text=this.value;if(state.spread===7)renderSpread();" class="col-span-9 px-2 py-1 text-xs border border-[#3D2E28] rounded bg-white" />
+          <input value="${escAttr(q.tag || 'QUEST')}" oninput="state.config.spread7.quests[${i}].tag=this.value;if(state.spread===7)renderSpread();" class="col-span-3 px-1.5 py-1 text-[10px] border border-[#3D2E28] rounded bg-white" />
+        </div>
+      `).join("")}
     </section>
   `;
 }
