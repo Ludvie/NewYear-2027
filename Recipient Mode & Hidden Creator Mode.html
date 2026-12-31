@@ -236,6 +236,107 @@
   /* Spread 7 Quest Drag Hint */
   .quest-card-row { transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease; }
   .quest-card-row.dragging-quest { opacity: 0.78; transform: scale(1.02); box-shadow: 0 8px 18px rgba(0,0,0,0.35); }
+
+  /* ==================== CLOSING ENDING SEQUENCE ==================== */
+  #closingOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 185;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: radial-gradient(circle at 50% 42%, rgba(56,36,28,0.82) 0%, rgba(18,16,18,0.95) 100%);
+    backdrop-filter: blur(5px);
+    overflow-y: auto;
+  }
+  .closing-cover {
+    background: linear-gradient(145deg, #7A4434 0%, #5B3024 55%, #3F2119 100%);
+    border: 4px solid #2A1610;
+    box-shadow: 0 28px 60px rgba(0,0,0,0.65), inset 0 2px 0 rgba(255,230,190,0.22), inset 0 0 0 10px rgba(246,206,104,0.12);
+    position: relative;
+  }
+  .closing-spine-ridge {
+    background: linear-gradient(90deg, rgba(0,0,0,0.42) 0%, rgba(255,255,255,0.08) 38%, rgba(0,0,0,0.3) 72%, rgba(0,0,0,0) 100%);
+  }
+  .locket-stage { perspective: 1200px; }
+  .locket-dual-shell {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    transition: transform 0.6s cubic-bezier(.34,1.25,.64,1);
+  }
+  .locket-plate {
+    position: relative;
+    background: linear-gradient(145deg, #FBE192 0%, #D9AE4E 52%, #A67B28 100%);
+    border: 4px solid #FFF1B5;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.42), inset 0 2px 6px rgba(91,48,36,0.32);
+    transition: transform 0.68s cubic-bezier(.34,1.28,.64,1), opacity 0.4s ease;
+  }
+  .locket-plate-left {
+    border-radius: 50% 18px 18px 50% / 38% 16px 16px 56%;
+    transform-origin: right center;
+  }
+  .locket-plate-right {
+    border-radius: 18px 50% 50% 18px / 16px 38% 56% 16px;
+    transform-origin: left center;
+  }
+  .locket-lid-left,
+  .locket-lid-right {
+    position: absolute;
+    inset: -4px;
+    z-index: 20;
+    transition: transform 0.78s cubic-bezier(.34,1.28,.64,1), opacity 0.25s ease;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: linear-gradient(145deg, #FBE192 0%, #E5B853 48%, #B98A2E 100%);
+    border: 3px solid #FFF1B5;
+    box-shadow: inset 0 0 0 2px rgba(122,68,52,0.22);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .locket-lid-left {
+    border-radius: 50% 12px 12px 50% / 38% 12px 12px 56%;
+    transform-origin: left center;
+    align-items: flex-end;
+    padding-right: 10px;
+  }
+  .locket-lid-right {
+    border-radius: 12px 50% 50% 12px / 12px 38% 56% 12px;
+    transform-origin: right center;
+    align-items: flex-start;
+    padding-left: 10px;
+  }
+  .locket-open .locket-lid-left { transform: rotateY(-165deg); opacity: 0.12; pointer-events: none; }
+  .locket-open .locket-lid-right { transform: rotateY(165deg); opacity: 0.12; pointer-events: none; }
+  .locket-hinge {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .locket-hinge span {
+    width: 10px;
+    height: 22px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #9A6E1F 0%, #FBE192 48%, #8F651A 100%);
+    border: 1.5px solid #5B3024;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+  }
+  body.lite-motion .locket-lid-left,
+  body.lite-motion .locket-lid-right { transition: opacity 0.25s ease; }
+  body.lite-motion .locket-open .locket-lid-left,
+  body.lite-motion .locket-open .locket-lid-right { transform: none; opacity: 0; pointer-events: none; }
+  .sketch-paper-blend { mix-blend-mode: multiply; filter: sepia(0.22) contrast(1.08) brightness(1.02); }
 </style>
 </head>
 <body class="pb-16">
@@ -307,6 +408,7 @@
 </div>
 
 <div id="phase2-mini-player-mount"></div>
+<div id="closingOverlay" onclick="if(event.target===this) reopenBookFromClosing()"></div>
 
 <!-- ==================== HIDDEN CREATOR / CURATOR DRAWER ==================== -->
 <div id="creatorDrawerBackdrop" class="fixed inset-0 z-[220] hidden bg-black/55 backdrop-blur-[2px] flex justify-end" onclick="if(event.target===this) closeCreatorDrawer()">
@@ -315,7 +417,7 @@
       <div>
         <div class="flex items-center gap-2 mb-1">
           <span class="font-pixel text-[8px] px-2 py-0.5 rounded bg-[#E85D52] text-white">MODE KURATOR</span>
-          <span id="creatorSlotPill" class="font-pixel text-[8px] px-2 py-0.5 rounded bg-[#F6CE68] text-[#3D2E28]">Foto: 0 / 14 Slot</span>
+          <span id="creatorSlotPill" class="font-pixel text-[8px] px-2 py-0.5 rounded bg-[#F6CE68] text-[#3D2E28]">Foto: 0 / 16 Slot</span>
         </div>
         <h2 class="font-ui font-bold text-lg leading-tight">Mode Kurator (Khusus Kamu)</h2>
         <p class="text-[11px] text-[#E6DEC8] mt-1 leading-snug">
@@ -479,6 +581,16 @@ window.DEFAULT_CONFIG = /*__DEFAULT_CONFIG_START__*/{
     "endingTitle": "Season 2026 Clear!",
     "endingMessage": "Terima kasih sudah main di Season 2026 bersamaku dari Episode 0 sampai Ending ini. Save file disimpan otomatis di hati — siap lanjut ke Season 2027?",
     "waNumber": ""
+  },
+  "closing": {
+    "thankYouTitle": "Terima Kasih Sudah Menemani 2026-ku",
+    "thankYouBody": "Dari obrolan kacamata di Pubdok, lima film di bioskop, buket biru 17.11 di kebun teh, sampai semua momen kecil yang mungkin nggak sempat tertulis di sini — makasih sudah jadi tempat pulang favoritku tahun ini.",
+    "locketSketchPhoto": "",
+    "locketSketchLeft": "",
+    "locketSketchRight": "",
+    "locketEngravingDate": "17.11.2026",
+    "locketCaption": "Selalu ada kamu, dari 2026 ke 2027 dan seterusnya ♥",
+    "sketchBlendPaper": true
   }
 }/*__DEFAULT_CONFIG_END__*/;
 </script>
@@ -553,6 +665,13 @@ function normalizeConfig(raw) {
       ...(src.spread7 || {}),
       quests: quests.length ? quests : defQuests,
       waNumber: syncedWa || ""
+    },
+    closing: {
+      ...base.closing,
+      ...(src.closing || {}),
+      locketSketchLeft: src.closing?.locketSketchLeft || src.closing?.locketSketchPhoto || base.closing.locketSketchLeft || "",
+      locketSketchRight: src.closing?.locketSketchRight || base.closing.locketSketchRight || "",
+      sketchBlendPaper: typeof src.closing?.sketchBlendPaper === "boolean" ? src.closing.sketchBlendPaper : base.closing.sketchBlendPaper
     }
   };
 }
@@ -598,7 +717,10 @@ const state = {
   customQuests2027: Array.isArray(savedProgress?.customQuests2027) ? savedProgress.customQuests2027 : [],
   doneQuestIds2027: Array.isArray(savedProgress?.doneQuestIds2027) ? savedProgress.doneQuestIds2027 : [],
   questOrder2027: Array.isArray(savedProgress?.questOrder2027) ? savedProgress.questOrder2027 : [],
-  lanterns2027: Array.isArray(savedProgress?.lanterns2027) ? savedProgress.lanterns2027 : []
+  lanterns2027: Array.isArray(savedProgress?.lanterns2027) ? savedProgress.lanterns2027 : [],
+  // Closing Ending Sequence
+  closingOpen: false,
+  locketOpen: false
 };
 
 function saveState() {
@@ -708,7 +830,11 @@ function closeFocusPopup() {
 }
 
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") { closeFocusPopup(); if (state.viewfinderOn) { state.viewfinderOn = false; renderSpread(); } }
+  if (e.key === "Escape") {
+    if (state.closingOpen) { reopenBookFromClosing(); return; }
+    closeFocusPopup();
+    if (state.viewfinderOn) { state.viewfinderOn = false; renderSpread(); }
+  }
 });
 
 function unlockStamp(id, label, iconSvg = "★") {
@@ -800,8 +926,183 @@ function openStampAlbumPopup() {
   });
 }
 
+function renderClosingSketchSideSvg(side = "left") {
+  if (side === "left") {
+    return `<svg viewBox="0 0 150 180" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+      <rect width="150" height="180" fill="#FBF3DF"/>
+      <g stroke="#5C4A3F" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+        <path d="M40 72 C38 38 112 38 110 72 C110 92 98 106 75 106 C52 106 40 92 40 72 Z" fill="#EFE4CC" fill-opacity="0.45"/>
+        <circle cx="62" cy="70" r="8"/><circle cx="88" cy="70" r="8"/><path d="M70 70 L80 70"/>
+        <circle cx="62" cy="70" r="2" fill="#5C4A3F"/><circle cx="88" cy="70" r="2" fill="#5C4A3F"/>
+        <path d="M67 86 Q75 93 83 86"/>
+        <path d="M44 148 C48 116 58 108 75 108 C92 108 102 116 106 148"/>
+        <path d="M75 112 L75 144" stroke-dasharray="3 4" opacity="0.5"/>
+      </g>
+      <text x="75" y="166" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="14" fill="#6B8BA4">${escHtml(state.config.cewekName || "Aku")}</text>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 150 180" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+    <rect width="150" height="180" fill="#FBF3DF"/>
+    <g stroke="#5C4A3F" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+      <path d="M44 68 C42 40 62 32 76 34 C94 34 108 44 106 68 C104 90 94 104 75 104 C56 104 46 90 44 68 Z" fill="#EFE4CC" fill-opacity="0.45"/>
+      <circle cx="62" cy="69" r="2.2" fill="#5C4A3F"/>
+      <path d="M82 69 Q88 64 93 69"/>
+      <path d="M66 85 Q75 92 84 85"/>
+      <path d="M42 148 C46 114 57 106 75 106 C93 106 104 114 108 148"/>
+      <path d="M66 108 L75 118 L84 108"/>
+      <path d="M108 102 C104 94 96 96 101 104 L108 110 L115 104 C120 96 112 94 108 102 Z" stroke="#B83232" stroke-width="1.8"/>
+    </g>
+    <text x="75" y="166" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="14" fill="#6B8BA4">${escHtml(state.config.cowokName || "Kamu")}</text>
+  </svg>`;
+}
+
+function toggleClosingLocket() {
+  state.locketOpen = !state.locketOpen;
+  const wrap = document.getElementById("closingLocketWrap");
+  const hint = document.getElementById("closingLocketHint");
+  if (wrap) wrap.classList.toggle("locket-open", state.locketOpen);
+  if (hint) hint.textContent = state.locketOpen ? "Klik liontin untuk menutup kedua sisi" : "Klik liontin untuk membuka kedua sketsa ♥";
+  playSfx(state.locketOpen ? "chime" : "legoClick");
+}
+
+function openClosingBookSequence() {
+  const ov = document.getElementById("closingOverlay");
+  if (!ov) return;
+  const bd = document.getElementById("popupBackdrop");
+  if (bd && bd.style.display && bd.style.display !== "none") {
+    bd.style.display = "none";
+    document.body.classList.remove("popup-open");
+    popupBusy = false;
+  }
+  stopCanvasLoops();
+  state.closingOpen = true;
+  state.locketOpen = false;
+
+  const cl = state.config.closing || window.DEFAULT_CONFIG.closing;
+  const blendCls = cl.sketchBlendPaper !== false ? "sketch-paper-blend" : "";
+  const leftSrc = cl.locketSketchLeft || cl.locketSketchPhoto || "";
+  const rightSrc = cl.locketSketchRight || "";
+  const leftVisual = leftSrc
+    ? `<img src="${escAttr(leftSrc)}" alt="Sketsa Liontin Kiri" class="w-full h-full object-cover ${blendCls}" />`
+    : renderClosingSketchSideSvg("left");
+  const rightVisual = rightSrc
+    ? `<img src="${escAttr(rightSrc)}" alt="Sketsa Liontin Kanan" class="w-full h-full object-cover ${blendCls}" />`
+    : renderClosingSketchSideSvg("right");
+  const stampCount = Object.keys(state.stamps).length;
+
+  ov.innerHTML = `
+    <div id="closingExportCard" class="closing-cover w-full max-w-2xl rounded-3xl p-5 sm:p-8 text-[#FBF3DF] overflow-hidden relative my-auto">
+      <div class="closing-spine-ridge absolute left-0 top-0 bottom-0 w-10 pointer-events-none"></div>
+      <!-- Gold Corner Ornaments -->
+      <div class="absolute top-3 left-3 w-7 h-7 border-t-4 border-l-4 border-[#F6CE68]/75 rounded-tl-xl pointer-events-none"></div>
+      <div class="absolute top-3 right-3 w-7 h-7 border-t-4 border-r-4 border-[#F6CE68]/75 rounded-tr-xl pointer-events-none"></div>
+      <div class="absolute bottom-3 left-3 w-7 h-7 border-b-4 border-l-4 border-[#F6CE68]/75 rounded-bl-xl pointer-events-none"></div>
+      <div class="absolute bottom-3 right-3 w-7 h-7 border-b-4 border-r-4 border-[#F6CE68]/75 rounded-br-xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col items-center text-center gap-4">
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <span class="font-pixel text-[8px] px-3 py-1 rounded-full bg-[#F6CE68] text-[#3D2E28] border-2 border-[#2A1610]">THE END • 2026 → 2027</span>
+          <span class="font-pixel text-[8px] px-2.5 py-1 rounded-full bg-[#2A1610]/70 text-[#F6CE68] border border-[#F6CE68]/50">★ ${stampCount}/7 STAMPS</span>
+        </div>
+
+        <!-- Bi-Fold Dual-Side Engraved Heart Locket -->
+        <div class="flex flex-col items-center gap-1.5 w-full">
+          <button type="button" id="closingLocketWrap" onclick="toggleClosingLocket()" class="locket-stage relative w-full max-w-[332px] sm:max-w-[388px] cursor-pointer focus:outline-none group" aria-label="Buka atau tutup liontin dua sisi">
+            <!-- Top Chain Bail -->
+            <div class="w-9 h-6 border-4 border-[#F6CE68] rounded-full mx-auto -mb-2 relative z-0 shadow"></div>
+            <!-- Dual Wings -->
+            <div class="locket-dual-shell">
+              <!-- Center Brass Hinge -->
+              <div class="locket-hinge"><span></span><span></span></div>
+
+              <!-- LEFT WING: Sketch 1 + Left Engraved Door -->
+              <div class="locket-plate locket-plate-left h-[176px] sm:h-[196px] p-2.5">
+                <div class="w-full h-full rounded-[44%_12px_12px_44%/36%_10px_10px_54%] overflow-hidden border-2 border-[#9A6E1F]/55 bg-[#FBF3DF] relative">
+                  ${leftVisual}
+                  <span class="font-pixel text-[6px] px-1.5 py-0.5 rounded bg-[#3D2E28]/75 text-[#F6CE68] absolute bottom-1.5 right-1.5 pointer-events-none">I</span>
+                </div>
+                <div class="locket-lid-left">
+                  <span class="text-3xl sm:text-4xl text-[#7A4434] drop-shadow-sm mb-1">20</span>
+                  <span class="font-pixel text-[7px] text-[#5B3024] bg-[#FBF3DF]/45 border border-[#7A4434]/30 px-1.5 py-0.5 rounded-l-full">${escHtml((cl.locketEngravingDate || state.config.jadianShort).slice(0, 5))}</span>
+                  <span class="font-hand text-sm font-bold text-[#5B3024] mt-1">${escHtml(state.config.cewekName)}</span>
+                </div>
+              </div>
+
+              <!-- RIGHT WING: Sketch 2 + Right Engraved Door -->
+              <div class="locket-plate locket-plate-right h-[176px] sm:h-[196px] p-2.5">
+                <div class="w-full h-full rounded-[12px_44%_44%_12px/10px_36%_54%_10px] overflow-hidden border-2 border-[#9A6E1F]/55 bg-[#FBF3DF] relative">
+                  ${rightVisual}
+                  <span class="font-pixel text-[6px] px-1.5 py-0.5 rounded bg-[#3D2E28]/75 text-[#F6CE68] absolute bottom-1.5 left-1.5 pointer-events-none">II</span>
+                </div>
+                <div class="locket-lid-right">
+                  <span class="text-3xl sm:text-4xl text-[#7A4434] drop-shadow-sm mb-1">26</span>
+                  <span class="font-pixel text-[7px] text-[#5B3024] bg-[#FBF3DF]/45 border border-[#7A4434]/30 px-1.5 py-0.5 rounded-r-full">${escHtml((cl.locketEngravingDate || state.config.jadianShort).slice(5) || "♥")}</span>
+                  <span class="font-hand text-sm font-bold text-[#5B3024] mt-1">${escHtml(state.config.cowokName)}</span>
+                </div>
+              </div>
+            </div>
+          </button>
+          <span id="closingLocketHint" class="font-pixel text-[7.5px] text-[#F6CE68]/95">Klik liontin untuk membuka kedua sketsa ♥</span>
+          <p class="font-hand text-xl font-bold text-[#FFF3D1] max-w-md leading-snug">"${escHtml(cl.locketCaption || "")}"</p>
+        </div>
+
+        <!-- Thank You Parchment Card -->
+        <div class="w-full max-w-xl bg-[#FBF3DF] text-[#3D2E28] border-[3px] border-[#D9AE4E] rounded-2xl p-4 sm:p-5 shadow-xl space-y-2">
+          <h2 class="font-ui font-bold text-xl sm:text-2xl text-[#5B3024] leading-tight">${escHtml(cl.thankYouTitle || "Terima Kasih Sudah Menemani 2026-ku")}</h2>
+          <p class="font-hand text-xl sm:text-2xl font-bold text-[#3D2E28] leading-snug">${escHtml(cl.thankYouBody || "")}</p>
+          <div class="font-pixel text-[7.5px] text-[#6B8BA4] pt-2 border-t border-dashed border-[#3D2E28]/30">
+            SAVE FILE 2026 TERSIMPAN • LANJUT KE SEASON 2027 ♥
+          </div>
+        </div>
+
+        <!-- Closing Actions (Strictly Recipient-Safe) -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          <button type="button" onclick="reopenBookFromClosing()" class="stud-btn bg-[#F6CE68] text-[#3D2E28] px-4 py-2.5 rounded-2xl font-pixel text-[9px] min-h-[42px]">📖 Buka Kembali Buku</button>
+          <button type="button" onclick="saveNodePNG('closingExportCard','penutup-2026-2027.png')" class="stud-btn bg-[#7BA067] text-white px-4 py-2.5 rounded-2xl font-pixel text-[9px] min-h-[42px]">⬇ Simpan Kartu Penutup</button>
+        </div>
+      </div>
+    </div>`;
+
+  ov.style.display = "flex";
+  playSfx("paper");
+  const stage = document.getElementById("book-stage");
+  const card = document.getElementById("closingExportCard");
+  if (window.gsap && !state.liteMotion) {
+    if (stage) gsap.to(stage, { scale: 0.86, rotateY: -12, filter: "brightness(0.55)", duration: 0.45, ease: "power3.out" });
+    gsap.fromTo(ov, { opacity: 0 }, { opacity: 1, duration: 0.32 });
+    if (card) gsap.fromTo(card, { scale: 0.72, rotateY: 24, y: 24, opacity: 0 }, { scale: 1, rotateY: 0, y: 0, opacity: 1, duration: 0.56, ease: "back.out(1.4)" });
+  } else {
+    if (stage) { stage.style.transform = "scale(0.9)"; stage.style.filter = "brightness(0.6)"; }
+    ov.style.opacity = "1";
+  }
+}
+
+function reopenBookFromClosing() {
+  const ov = document.getElementById("closingOverlay");
+  if (!ov || !state.closingOpen) return;
+  state.closingOpen = false;
+  playSfx("paper");
+  const stage = document.getElementById("book-stage");
+  const card = document.getElementById("closingExportCard");
+  const finish = () => {
+    ov.style.display = "none";
+    ov.innerHTML = "";
+    if (stage) { stage.style.transform = ""; stage.style.filter = ""; }
+    if (state.spread === 7) initLanternSkyCanvas();
+  };
+  if (window.gsap && !state.liteMotion) {
+    gsap.timeline({ onComplete: finish })
+      .to(card, { scale: 0.78, y: 22, opacity: 0, duration: 0.25, ease: "power2.in" }, 0)
+      .to(ov, { opacity: 0, duration: 0.25 }, 0)
+      .to(stage, { scale: 1, rotateY: 0, filter: "brightness(1)", duration: 0.38, ease: "power3.out" }, 0.02);
+  } else {
+    finish();
+  }
+}
+
 window.BookAPI = {
-  config: state.config, state, saveState, playSfx, unlockStamp, goToSpread, openFocusPopup, closeFocusPopup
+  config: state.config, state, saveState, playSfx, unlockStamp, goToSpread, openFocusPopup, closeFocusPopup,
+  openClosingBookSequence, reopenBookFromClosing
 };
 
 /* ============================================================================
@@ -1027,8 +1328,23 @@ function svgStem(type) {
 function updateNav() {
   document.querySelectorAll(".side-tab").forEach(b => b.classList.toggle("active", Number(b.dataset.sheet) === state.spread));
   document.getElementById("progressDots").innerHTML = [1,2,3,4,5,6,7].map(i => `<button onclick="window.BookAPI.goToSpread(${i})" class="w-3 h-3 rounded-full border-2 border-[#1D1F22] ${i===state.spread?'bg-[#F6CE68] scale-125':'bg-[#6C6A64]'}" aria-label="Lembar ${i}"></button>`).join("");
-  document.getElementById("prevBtn").disabled = state.spread === 1; document.getElementById("prevBtn").style.opacity = state.spread === 1 ? 0.45 : 1;
-  document.getElementById("nextBtn").disabled = state.spread === 7; document.getElementById("nextBtn").style.opacity = state.spread === 7 ? 0.45 : 1;
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  prevBtn.disabled = state.spread === 1;
+  prevBtn.style.opacity = state.spread === 1 ? 0.45 : 1;
+  nextBtn.disabled = false;
+  nextBtn.style.opacity = 1;
+  if (state.spread === 7) {
+    nextBtn.textContent = "📕 TUTUP BUKU →";
+    nextBtn.style.background = "#B83232";
+    nextBtn.style.color = "#F6CE68";
+    nextBtn.onclick = () => window.BookAPI.openClosingBookSequence();
+  } else {
+    nextBtn.textContent = "NEXT →";
+    nextBtn.style.background = "#F6CE68";
+    nextBtn.style.color = "#3D2E28";
+    nextBtn.onclick = () => window.BookAPI.goToSpread(state.spread + 1);
+  }
   updateHud();
 }
 function animateLayers() {
@@ -3273,6 +3589,7 @@ function openEndingCertificatePopup() {
       <div class="flex flex-wrap justify-center gap-2">
         <button type="button" onclick="saveNodePNG('endingCertCard','sertifikat-season-2026-clear.png')" class="stud-btn bg-[#7BA067] text-white px-4 py-2.5 rounded-xl font-pixel text-[8.5px]">⬇ Download Sertifikat (PNG)</button>
         <button type="button" onclick="sendEndingToWhatsApp()" class="stud-btn bg-[#F6CE68] text-[#3D2E28] px-4 py-2.5 rounded-xl font-pixel text-[8.5px]">💬 Kirim Jawaban ke WA</button>
+        <button type="button" onclick="window.BookAPI.openClosingBookSequence()" class="stud-btn bg-[#B83232] text-[#F6CE68] px-4 py-2.5 rounded-xl font-pixel text-[8.5px]">📕 Tutup Buku →</button>
       </div>
     </div>`;
 
@@ -3293,7 +3610,9 @@ function countFilledPhotoSlots() {
     ...(c.spread2?.bonusPhotos || ["","",""]), c.spread2?.scratchPhoto, c.spread2?.janjiwPhoto,
     c.spread3?.tagPhoto,
     ...(c.spread4?.photos || ["","","",""]),
-    c.spread6?.stampPhoto
+    c.spread6?.stampPhoto,
+    c.closing?.locketSketchLeft || c.closing?.locketSketchPhoto,
+    c.closing?.locketSketchRight
   ];
   return { filled: slots.filter(Boolean).length, total: slots.length };
 }
@@ -3463,6 +3782,23 @@ function renderCreatorDrawerBody() {
           <input value="${escAttr(q.tag || 'QUEST')}" oninput="state.config.spread7.quests[${i}].tag=this.value;if(state.spread===7)renderSpread();" class="col-span-3 px-1.5 py-1 text-[10px] border border-[#3D2E28] rounded bg-white" />
         </div>
       `).join("")}
+    </section>
+
+    <section class="space-y-2 pt-2 border-t-2 border-dashed border-[#3D2E28]/30">
+      <div class="font-pixel text-[8.5px] text-[#B83232]">PENUTUP — HALAMAN TUTUP BUKU &amp; LIONTIN 2 SISI</div>
+      ${renderPhotoSlotRow("Sketsa Liontin Kiri (locketSketchLeft)", "closing.locketSketchLeft")}
+      ${renderPhotoSlotRow("Sketsa Liontin Kanan (locketSketchRight)", "closing.locketSketchRight")}
+      <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer bg-white border border-[#3D2E28]/40 rounded-lg px-2.5 py-1.5">
+        <input type="checkbox" ${c.closing?.sketchBlendPaper !== false ? "checked" : ""} onchange="state.config.closing.sketchBlendPaper=this.checked;" class="accent-[#B83232]" />
+        <span>Mode blend sketsa pensil di kertas krem (multiply)</span>
+      </label>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="text-xs font-semibold">Tanggal Ukiran Loket<input value="${escAttr(c.closing?.locketEngravingDate || '')}" oninput="state.config.closing.locketEngravingDate=this.value;" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white"/></label>
+        <label class="text-xs font-semibold">Caption Loket<input value="${escAttr(c.closing?.locketCaption || '')}" oninput="state.config.closing.locketCaption=this.value;" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white"/></label>
+      </div>
+      <label class="block text-xs font-semibold">Judul Ucapan Terima Kasih<input value="${escAttr(c.closing?.thankYouTitle || '')}" oninput="state.config.closing.thankYouTitle=this.value;" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white"/></label>
+      <label class="block text-xs font-semibold">Pesan Penutup<textarea rows="3" oninput="state.config.closing.thankYouBody=this.value;" class="w-full mt-0.5 px-2 py-1 border-2 border-[#3D2E28] rounded bg-white text-xs">${escHtml(c.closing?.thankYouBody || '')}</textarea></label>
+      <button type="button" onclick="closeCreatorDrawer();window.BookAPI.openClosingBookSequence();" class="stud-btn bg-[#B83232] text-[#F6CE68] px-3 py-1.5 rounded-lg font-pixel text-[8px]">📕 Preview Halaman Tutup Buku</button>
     </section>
   `;
 }
